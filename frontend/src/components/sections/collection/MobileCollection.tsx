@@ -19,7 +19,7 @@ interface MobileCollectionProps {
 }
 
 const MOBILE_IMAGE_SIZES = '(max-width: 767px) calc(100vw - 40px), 720px';
-const MOBILE_IMAGE_QUALITY = 85;
+const MOBILE_IMAGE_QUALITY = 80;
 const SWIPE_DISTANCE_PX = 60;
 const SWIPE_VELOCITY = 420;
 
