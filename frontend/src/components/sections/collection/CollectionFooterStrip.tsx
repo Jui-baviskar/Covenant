@@ -22,7 +22,7 @@ export function CollectionFooterStrip() {
             <span className="block">{footerStrip.headingLines[1]}</span>
           </h3>
 
-          <p className="mt-3 font-sans text-xs leading-relaxed text-muted">
+          <p className="mt-3 font-sans text-sm leading-relaxed text-muted lg:text-xs">
             {footerStrip.helperText}
           </p>
         </Reveal>
@@ -33,15 +33,15 @@ export function CollectionFooterStrip() {
           yOffset={20}
           className="space-y-3.5 md:col-span-7 md:pl-8 lg:pl-14"
         >
-          <p className="max-w-xl font-sans text-[13px] leading-relaxed text-muted sm:text-sm">
+          <p className="max-w-xl font-sans text-[15px] leading-[1.6] text-muted lg:text-sm lg:leading-relaxed">
             {footerStrip.leadParagraph}
           </p>
 
-          <p className="font-sans text-xs font-medium leading-relaxed text-gold-400 sm:text-[13px]">
+          <p className="font-sans text-sm font-medium leading-relaxed text-gold-400 lg:text-[13px]">
             {footerStrip.highlightLine}
           </p>
 
-          <p className="font-sans text-xs leading-relaxed text-muted sm:text-[13px]">
+          <p className="font-sans text-sm leading-relaxed text-muted lg:text-[13px]">
             {footerStrip.supportingLine}
           </p>
         </Reveal>

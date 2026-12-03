@@ -55,6 +55,7 @@ export function SmoothScroll({ children }: SmoothScrollProps) {
     const lenis = new Lenis({
       duration: 1.15,
       smoothWheel: true,
+      syncTouch: false,
     });
 
     lenisRef.current = lenis;
@@ -145,7 +146,8 @@ export function SmoothScroll({ children }: SmoothScrollProps) {
       // -NAVBAR_HEIGHT for the native reduced-motion fallback.
       const lenis = lenisRef.current;
       const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const offset = !lenis || prefersReducedMotion ? -NAVBAR_HEIGHT : 0;
+      const activeNavbarHeight = window.innerWidth >= 1024 ? NAVBAR_HEIGHT : 64;
+      const offset = !lenis || prefersReducedMotion ? -activeNavbarHeight : 0;
 
       runScrollWithLock(element, offset, onComplete);
       return true;

@@ -10,6 +10,7 @@ import { cn } from '@/lib/utils';
 interface GoldButtonBaseProps {
   children: ReactNode;
   className?: string;
+  wrapperClassName?: string;
   size?: 'sm' | 'md';
   rounded?: 'sm' | 'pill';
   showArrow?: boolean;
@@ -37,6 +38,7 @@ export type GoldButtonProps = GoldButtonAsLink | GoldButtonAsButton;
 export function GoldButton({
   children,
   className,
+  wrapperClassName,
   size = 'md',
   rounded = 'sm',
   showArrow = true,
@@ -91,7 +93,7 @@ export function GoldButton({
   if (href !== undefined) {
     return (
       <motion.div
-        className="inline-block"
+        className={cn('inline-block', wrapperClassName)}
         whileTap={prefersReducedMotion ? undefined : { scale: 0.98 }}
         transition={{ duration: 0.2, ease: COVENANT_EASE }}
       >

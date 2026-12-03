@@ -236,7 +236,7 @@ export function ContactForm() {
               <button
                 type="button"
                 onClick={handleReset}
-                className="mt-7 inline-flex items-center font-sans text-[13px] font-medium underline underline-offset-4 transition-opacity duration-200 hover:opacity-75 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B8923A]"
+                className="mt-7 inline-flex min-h-[44px] items-center font-sans text-sm font-medium underline underline-offset-4 transition-opacity duration-200 hover:opacity-75 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B8923A] lg:min-h-0 lg:text-[13px]"
                 style={{ color: '#1F4E86' }}
               >
                 {formCopy.resetLabel}
@@ -284,7 +284,7 @@ export function ContactForm() {
                   <div>
                     <label
                       htmlFor="contact-name"
-                      className="block font-sans text-[13px] font-normal"
+                      className="block font-sans text-sm font-normal lg:text-[13px]"
                       style={{ color: '#2B2B2B' }}
                     >
                       {formCopy.nameLabel}
@@ -297,7 +297,7 @@ export function ContactForm() {
                       readOnly={isSubmitting}
                       aria-invalid={Boolean(errors.name)}
                       aria-describedby={errors.name ? 'contact-name-error' : undefined}
-                      className="contact-field mt-2 h-11 w-full px-3.5 font-sans text-[16px] md:text-[14px]"
+                      className="contact-field mt-2 h-12 w-full scroll-mt-24 px-3.5 font-sans text-[16px] lg:h-11 lg:text-[14px]"
                       style={{
                         backgroundColor: '#FFFFFF',
                         color: '#1A1A1A',
@@ -311,7 +311,7 @@ export function ContactForm() {
                     {errors.name?.message && (
                       <p
                         id="contact-name-error"
-                        className="mt-1.5 font-sans text-[12.5px] leading-snug"
+                        className="mt-1.5 font-sans text-[14px] leading-snug lg:text-[12.5px]"
                         style={{ color: '#B3261E' }}
                       >
                         {errors.name.message}
@@ -324,7 +324,7 @@ export function ContactForm() {
                   <div>
                     <label
                       htmlFor="contact-email"
-                      className="block font-sans text-[13px] font-normal"
+                      className="block font-sans text-sm font-normal lg:text-[13px]"
                       style={{ color: '#2B2B2B' }}
                     >
                       {formCopy.emailLabel}
@@ -332,12 +332,13 @@ export function ContactForm() {
                     <input
                       id="contact-email"
                       type="email"
+                      inputMode="email"
                       autoComplete="email"
                       placeholder={formCopy.emailPlaceholder}
                       readOnly={isSubmitting}
                       aria-invalid={Boolean(errors.email)}
                       aria-describedby={errors.email ? 'contact-email-error' : undefined}
-                      className="contact-field mt-2 h-11 w-full px-3.5 font-sans text-[16px] md:text-[14px]"
+                      className="contact-field mt-2 h-12 w-full scroll-mt-24 px-3.5 font-sans text-[16px] lg:h-11 lg:text-[14px]"
                       style={{
                         backgroundColor: '#FFFFFF',
                         color: '#1A1A1A',
@@ -351,7 +352,7 @@ export function ContactForm() {
                     {errors.email?.message && (
                       <p
                         id="contact-email-error"
-                        className="mt-1.5 font-sans text-[12.5px] leading-snug"
+                        className="mt-1.5 font-sans text-[14px] leading-snug lg:text-[12.5px]"
                         style={{ color: '#B3261E' }}
                       >
                         {errors.email.message}
@@ -365,7 +366,7 @@ export function ContactForm() {
                 <div>
                   <label
                     htmlFor="contact-message"
-                    className="block font-sans text-[13px] font-normal"
+                    className="block font-sans text-sm font-normal lg:text-[13px]"
                     style={{ color: '#2B2B2B' }}
                   >
                     {formCopy.messageLabel}
@@ -377,7 +378,7 @@ export function ContactForm() {
                     readOnly={isSubmitting}
                     aria-invalid={Boolean(errors.message)}
                     aria-describedby={errors.message ? 'contact-message-error' : undefined}
-                    className="contact-field mt-2 min-h-[120px] w-full resize-y px-3.5 py-3 font-sans text-[16px] leading-relaxed md:text-[14px]"
+                    className="contact-field mt-2 min-h-[140px] w-full scroll-mt-24 resize-y px-3.5 py-3 font-sans text-[16px] leading-relaxed lg:min-h-[120px] lg:text-[14px]"
                     style={{
                       backgroundColor: '#FFFFFF',
                       color: '#1A1A1A',
@@ -391,7 +392,7 @@ export function ContactForm() {
                   {errors.message?.message && (
                     <p
                       id="contact-message-error"
-                      className="mt-1.5 font-sans text-[12.5px] leading-snug"
+                      className="mt-1.5 font-sans text-[14px] leading-snug lg:text-[12.5px]"
                       style={{ color: '#B3261E' }}
                     >
                       {errors.message.message}
@@ -402,13 +403,13 @@ export function ContactForm() {
 
               <Reveal trigger="inView" delay={0.44} yOffset={16}>
                 <p
-                  className="mt-4 font-sans text-[12.5px] leading-relaxed"
+                  className="mt-4 font-sans text-[14px] leading-relaxed lg:text-[12.5px]"
                   style={{ color: '#4A4A4A' }}
                 >
                   {formCopy.privacyPrefix}
                   <Link
                     href={formCopy.privacyHref}
-                    className="underline underline-offset-2 transition-opacity duration-200 hover:opacity-75 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B8923A]"
+                    className="inline-flex min-h-[44px] items-center underline underline-offset-2 transition-opacity duration-200 hover:opacity-75 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B8923A] lg:inline lg:min-h-0"
                     style={{ color: '#2B2B2B' }}
                   >
                     {formCopy.privacyLinkLabel}
@@ -446,7 +447,7 @@ export function ContactForm() {
                     ) : undefined
                   }
                   style={{ color: '#1A1A1A' }}
-                  className="w-full focus-visible:ring-offset-[#FFFBEA] md:w-auto"
+                  className="min-h-[52px] w-full focus-visible:ring-offset-[#FFFBEA] md:w-auto lg:min-h-0"
                 >
                   {isSubmitting ? formCopy.submittingLabel : formCopy.submitLabel}
                 </GoldButton>

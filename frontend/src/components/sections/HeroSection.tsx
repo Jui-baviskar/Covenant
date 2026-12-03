@@ -10,11 +10,13 @@ import { Reveal } from '@/components/ui/Reveal';
 import { RevealText } from '@/components/ui/RevealText';
 import { SectionLabel } from '@/components/ui/SectionLabel';
 import { siteContent } from '@/data/content';
+import { useIsMobile } from '@/hooks/useIsMobile';
 import { COVENANT_EASE, MOTION_DURATION } from '@/lib/motion';
 
 export function HeroSection() {
   const sectionRef = useRef<HTMLElement>(null);
   const prefersReducedMotion = useReducedMotion();
+  const isMobile = useIsMobile();
   const { scrollToSection } = useSmoothScroll();
   const { hero } = siteContent;
 
@@ -31,22 +33,24 @@ export function HeroSection() {
 
   const parallaxY = useTransform(scrollYProgress, [0, 1], ['0%', '12%']);
 
+  const disableHeavyMotion = Boolean(prefersReducedMotion) || isMobile;
+
   return (
     <section
       id="home"
       ref={sectionRef}
-      className="relative flex min-h-[100svh] scroll-mt-20 flex-col justify-between overflow-hidden bg-ink-900 pt-20 lg:min-h-screen"
+      className="relative flex min-h-[100svh] scroll-mt-16 flex-col justify-between overflow-hidden bg-ink-900 pt-16 lg:min-h-screen lg:scroll-mt-20 lg:pt-20"
     >
       {/* Background / Right-bleeding Cargo Ship Visual */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
         <motion.div
           className="relative h-full w-full will-change-transform lg:ml-[24%] lg:w-[76%]"
-          style={prefersReducedMotion ? undefined : { y: parallaxY }}
+          style={disableHeavyMotion ? undefined : { y: parallaxY }}
         >
           <motion.div
             className="relative h-full w-full transform-gpu will-change-transform"
-            initial={prefersReducedMotion ? undefined : { scale: 1.08 }}
-            animate={prefersReducedMotion ? undefined : { scale: 1 }}
+            initial={disableHeavyMotion ? undefined : { scale: 1.08 }}
+            animate={disableHeavyMotion ? undefined : { scale: 1 }}
             transition={{
               duration: 1.8,
               ease: COVENANT_EASE,
@@ -73,7 +77,7 @@ export function HeroSection() {
       </div>
 
       {/* Main Content */}
-      <div className="relative z-10 mx-auto my-auto w-full max-w-[1320px] px-6 py-16 sm:px-10 md:py-24 lg:px-14">
+      <div className="relative z-10 mx-auto my-auto w-full max-w-[1320px] px-5 py-16 md:px-8 md:py-24 lg:px-14">
         <div className="max-w-xl">
           <SectionLabel text={hero.label} trigger="mount" delay={0.05} />
 
@@ -84,11 +88,11 @@ export function HeroSection() {
             baseDelay={0.14}
             stagger={0.09}
             withOpacity={false}
-            className="mt-6 text-display-hero"
+            className="mt-6 text-[clamp(2.375rem,8.5vw,2.75rem)] leading-[1.08] tracking-[-0.015em] [text-wrap:balance] lg:text-display-hero"
           />
 
           <Reveal trigger="mount" delay={0.38} duration={MOTION_DURATION.fast} yOffset={16}>
-            <p className="mt-6 max-w-[385px] font-sans text-body-fluid text-muted">
+            <p className="mt-6 max-w-[385px] font-sans text-[15px] leading-[1.6] text-muted sm:text-base lg:text-body-fluid">
               {hero.subtext}
             </p>
           </Reveal>
@@ -100,7 +104,12 @@ export function HeroSection() {
             yOffset={14}
             className="mt-9"
           >
-            <GoldButton href={hero.ctaHref} onClick={handleCtaClick}>
+            <GoldButton
+              href={hero.ctaHref}
+              onClick={handleCtaClick}
+              wrapperClassName="w-full md:w-auto"
+              className="min-h-[48px] w-full md:w-auto"
+            >
               {hero.ctaLabel}
             </GoldButton>
           </Reveal>
@@ -108,7 +117,7 @@ export function HeroSection() {
       </div>
 
       {/* Bottom Hairline */}
-      <div className="relative z-10 mx-auto w-full max-w-[1320px] px-6 pb-8 sm:px-10 lg:px-14">
+      <div className="relative z-10 mx-auto w-full max-w-[1320px] px-5 pb-8 md:px-8 lg:px-14">
         <Divider trigger="mount" delay={0.55} />
       </div>
     </section>

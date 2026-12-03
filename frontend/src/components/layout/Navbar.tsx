@@ -1,6 +1,5 @@
 'use client';
 
-import { Menu, X } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react';
@@ -24,8 +23,15 @@ export function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [lockedSectionId, setLockedSectionId] = useState<string | null>(null);
   const handledRouteHashRef = useRef<string | null>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const drawerRef = useRef<HTMLDivElement>(null);
+  const restoreFocusOnCloseRef = useRef(false);
 
   const activeSectionId = isHome ? (lockedSectionId ?? observedActiveId) : null;
+
+  useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [pathname]);
 
   useEffect(() => {
     const handleScroll = (): void => {
@@ -40,19 +46,67 @@ export function Navbar() {
   }, []);
 
   useEffect(() => {
-    if (!mobileMenuOpen) return;
+    if (!mobileMenuOpen) {
+      if (restoreFocusOnCloseRef.current) {
+        restoreFocusOnCloseRef.current = false;
+        window.requestAnimationFrame(() => {
+          menuButtonRef.current?.focus();
+        });
+      }
+      return;
+    }
 
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
 
+    const getTrapElements = (): HTMLElement[] => {
+      const container = drawerRef.current;
+      const drawerFocusable = container
+        ? Array.from(
+            container.querySelectorAll<HTMLElement>(
+              'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+            )
+          )
+        : [];
+      return menuButtonRef.current ? [menuButtonRef.current, ...drawerFocusable] : drawerFocusable;
+    };
+
+    const firstDrawerLink = drawerRef.current?.querySelector<HTMLElement>('a[href]');
+    const focusTimer = window.setTimeout(() => {
+      firstDrawerLink?.focus();
+    }, 30);
+
     const handleKeyDown = (event: KeyboardEvent): void => {
       if (event.key === 'Escape') {
+        event.preventDefault();
+        restoreFocusOnCloseRef.current = true;
         setMobileMenuOpen(false);
+        return;
+      }
+
+      if (event.key !== 'Tab') return;
+      const focusable = getTrapElements();
+      if (focusable.length === 0) return;
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const active = document.activeElement as HTMLElement | null;
+
+      if (event.shiftKey && (active === first || !focusable.includes(active as HTMLElement))) {
+        event.preventDefault();
+        last?.focus();
+      } else if (
+        !event.shiftKey &&
+        (active === last || !focusable.includes(active as HTMLElement))
+      ) {
+        event.preventDefault();
+        first?.focus();
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => {
+      window.clearTimeout(focusTimer);
       document.body.style.overflow = previousOverflow;
       window.removeEventListener('keydown', handleKeyDown);
     };
@@ -160,16 +214,17 @@ export function Navbar() {
         initial={headerInitial}
         animate={headerAnimate}
         transition={{ duration: 0.6, ease: COVENANT_EASE }}
+        style={{ paddingTop: 'env(safe-area-inset-top)' }}
         className={cn(
           'fixed inset-x-0 top-0 z-50 transition-colors duration-300',
           scrolled
             ? 'border-b border-hairline bg-ink-900/95 backdrop-blur-md'
-            : 'border-b border-hairline-subtle bg-ink-900/50 bg-nav-gold-glow'
+            : 'border-b border-hairline-subtle bg-ink-900/80 bg-nav-gold-glow backdrop-blur-sm lg:bg-ink-900/50 lg:backdrop-blur-none'
         )}
       >
         <nav
           aria-label="Primary navigation"
-          className="mx-auto flex h-20 max-w-[1320px] items-center justify-between px-6 sm:px-10 lg:px-14"
+          className="mx-auto flex h-16 max-w-[1320px] items-center justify-between px-5 md:px-8 lg:h-20 lg:px-14"
         >
           <a
             href={isHome ? '#home' : '/#home'}
@@ -235,16 +290,41 @@ export function Navbar() {
           </div>
 
           <button
+            ref={menuButtonRef}
             type="button"
             aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileMenuOpen}
             aria-controls="mobile-navigation-drawer"
             onClick={() => {
-              setMobileMenuOpen((prev) => !prev);
+              if (mobileMenuOpen) {
+                restoreFocusOnCloseRef.current = true;
+                setMobileMenuOpen(false);
+              } else {
+                setMobileMenuOpen(true);
+              }
             }}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-[2px] border border-hairline bg-ink-800/60 text-gold-300 transition-colors hover:border-gold-400 hover:text-gold-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-400 lg:hidden"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-[2px] border border-hairline bg-ink-800/70 text-gold-300 transition-colors hover:border-gold-400 hover:text-gold-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-400 lg:hidden"
           >
-            {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            <span className="relative flex h-4 w-5 flex-col items-center justify-center">
+              <motion.span
+                aria-hidden="true"
+                animate={mobileMenuOpen ? { y: 0, rotate: 45 } : { y: -5, rotate: 0 }}
+                transition={{ duration: prefersReducedMotion ? 0 : 0.25, ease: COVENANT_EASE }}
+                className="absolute block h-[1.5px] w-5 bg-current"
+              />
+              <motion.span
+                aria-hidden="true"
+                animate={mobileMenuOpen ? { opacity: 0, scaleX: 0 } : { opacity: 1, scaleX: 1 }}
+                transition={{ duration: prefersReducedMotion ? 0 : 0.2, ease: COVENANT_EASE }}
+                className="absolute block h-[1.5px] w-5 bg-current"
+              />
+              <motion.span
+                aria-hidden="true"
+                animate={mobileMenuOpen ? { y: 0, rotate: -45 } : { y: 5, rotate: 0 }}
+                transition={{ duration: prefersReducedMotion ? 0 : 0.25, ease: COVENANT_EASE }}
+                className="absolute block h-[1.5px] w-5 bg-current"
+              />
+            </span>
           </button>
         </nav>
       </motion.header>
@@ -252,27 +332,37 @@ export function Navbar() {
       <AnimatePresence>
         {mobileMenuOpen && (
           <motion.div
+            ref={drawerRef}
             id="mobile-navigation-drawer"
             role="dialog"
             aria-modal="true"
             aria-label="Mobile navigation menu"
-            initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -12 }}
+            initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -10 }}
             animate={prefersReducedMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
-            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -12 }}
-            transition={{ duration: 0.35, ease: COVENANT_EASE }}
-            className="fixed inset-0 z-40 flex flex-col justify-between bg-ink-950/95 px-6 pb-10 pt-28 backdrop-blur-xl lg:hidden"
+            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -10 }}
+            transition={{ duration: prefersReducedMotion ? 0.15 : 0.3, ease: COVENANT_EASE }}
+            style={{
+              paddingTop: 'calc(5rem + env(safe-area-inset-top))',
+              paddingBottom: 'calc(2rem + env(safe-area-inset-bottom))',
+            }}
+            className="fixed inset-0 z-40 flex flex-col justify-between overflow-y-auto bg-resources-surface px-5 md:px-8 lg:hidden"
           >
-            <ul className="space-y-2">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-about-gold-glow"
+            />
+
+            <ul className="relative z-10 space-y-1">
               {navigationItems.map((item, index) => {
                 const isActive = activeSectionId === item.sectionId;
                 return (
                   <motion.li
                     key={item.sectionId}
-                    initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, x: -16 }}
+                    initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, x: -12 }}
                     animate={prefersReducedMotion ? { opacity: 1 } : { opacity: 1, x: 0 }}
                     transition={{
-                      duration: 0.45,
-                      delay: index * 0.05,
+                      duration: prefersReducedMotion ? 0.15 : 0.38,
+                      delay: prefersReducedMotion ? 0 : index * 0.04,
                       ease: COVENANT_EASE,
                     }}
                   >
@@ -280,11 +370,12 @@ export function Navbar() {
                       href={isHome ? item.href : `/${item.href}`}
                       aria-current={isActive ? 'location' : undefined}
                       onClick={(event) => {
+                        restoreFocusOnCloseRef.current = false;
                         navigateToItem(event, item);
                       }}
                       className={cn(
-                        'flex items-center justify-between border-b border-hairline-subtle py-3.5 font-serif text-2xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-400',
-                        isActive ? 'text-gold-400' : 'text-primary/75 hover:text-gold-300'
+                        'flex min-h-[52px] items-center justify-between border-b border-hairline-subtle py-3 font-serif text-[28px] leading-tight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-400',
+                        isActive ? 'text-gold-400' : 'text-primary/80 hover:text-gold-300'
                       )}
                     >
                       <span>{item.label}</span>
@@ -295,11 +386,14 @@ export function Navbar() {
               })}
             </ul>
 
-            <div className="pt-6">
+            <div className="relative z-10 pt-6">
               <GoldButton
                 href={isHome ? navigation.ctaHref : `/${navigation.ctaHref}`}
-                onClick={handleInquireClick}
-                className="w-full"
+                onClick={(event: MouseEvent<HTMLAnchorElement>) => {
+                  restoreFocusOnCloseRef.current = false;
+                  handleInquireClick(event);
+                }}
+                className="min-h-[48px] w-full"
               >
                 {navigation.ctaLabel}
               </GoldButton>

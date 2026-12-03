@@ -8,6 +8,13 @@
     background-color: theme('colors.ink.900');
     color: theme('colors.primary');
     scroll-behavior: smooth;
+    scroll-padding-top: 72px;
+  }
+
+  @media (min-width: 1024px) {
+    html {
+      scroll-padding-top: 88px;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -19,7 +26,7 @@
   body {
     background-color: theme('colors.ink.900');
     color: theme('colors.primary');
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   ::selection {
@@ -37,4 +44,13 @@
   outline: 2px solid #b8923a;
   outline-offset: 2px;
   border-color: #b8923a;
+}
+
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
 }

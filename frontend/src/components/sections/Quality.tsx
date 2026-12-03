@@ -10,11 +10,14 @@ import { RevealText } from '@/components/ui/RevealText';
 import { SectionLabel } from '@/components/ui/SectionLabel';
 import { WaveDivider } from '@/components/ui/WaveDivider';
 import { siteContent } from '@/data/content';
+import { useIsMobile } from '@/hooks/useIsMobile';
 import { COVENANT_EASE, MOTION_DURATION, VIEWPORT_ONCE } from '@/lib/motion';
 
 export function Quality() {
   const sectionRef = useRef<HTMLElement>(null);
   const prefersReducedMotion = useReducedMotion();
+  const isMobile = useIsMobile();
+  const disableHeavyMotion = Boolean(prefersReducedMotion) || isMobile;
   const { quality } = siteContent;
 
   const { scrollYProgress } = useScroll({
@@ -38,9 +41,9 @@ export function Quality() {
   };
 
   const photoScaleVariants: Variants = {
-    hidden: prefersReducedMotion ? {} : { scale: 1.12 },
+    hidden: disableHeavyMotion ? {} : { scale: 1.12 },
     visible: {
-      ...(prefersReducedMotion ? {} : { scale: 1 }),
+      ...(disableHeavyMotion ? {} : { scale: 1 }),
       transition: {
         duration: 1.1,
         ease: COVENANT_EASE,
@@ -53,7 +56,7 @@ export function Quality() {
       id="quality"
       ref={sectionRef}
       style={{ backgroundColor: '#FFFBEA', color: '#2B2B2B' }}
-      className="relative scroll-mt-20 overflow-hidden py-20 sm:py-24 md:py-28 lg:py-32"
+      className="relative scroll-mt-16 overflow-hidden py-16 md:py-24 lg:scroll-mt-20 lg:py-32"
     >
       {/* Cream-to-gold background visual */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0">
@@ -70,11 +73,11 @@ export function Quality() {
       {/* Bottom full-width wave lines visible on light cream-to-gold background */}
       <WaveDivider
         tone="dark-gold"
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-0 opacity-40 md:opacity-90"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-0 opacity-20 md:opacity-40 lg:opacity-90"
         svgClassName="h-20 w-full sm:h-28 md:h-36"
       />
 
-      <div className="relative z-10 mx-auto max-w-[1320px] px-6 sm:px-10 lg:px-14">
+      <div className="relative z-10 mx-auto max-w-[1320px] px-5 md:px-8 lg:px-14">
         <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-12 lg:gap-16">
           {/* Left Column: Label, Heading, Paragraph & Numbered Compliance Steps */}
           <div className="lg:col-span-6">
@@ -93,11 +96,11 @@ export function Quality() {
               stagger={0.12}
               color="#1F4E86"
               style={{
-                fontSize: 'clamp(2.25rem, 4vw, 3.875rem)',
+                fontSize: 'clamp(1.875rem, 4vw, 3.875rem)',
                 lineHeight: 1.06,
                 letterSpacing: '-0.015em',
               }}
-              className="mt-5"
+              className="mt-5 [text-wrap:balance]"
             />
 
             <Reveal trigger="inView" delay={0.3} yOffset={18}>
@@ -151,7 +154,7 @@ export function Quality() {
                         </h3>
                         <p
                           style={{ color: '#4A4A4A' }}
-                          className="mt-1 font-sans text-sm leading-relaxed"
+                          className="mt-1 font-sans text-[15px] leading-[1.6] lg:text-sm lg:leading-relaxed"
                         >
                           {pillar.description}
                         </p>
@@ -169,10 +172,11 @@ export function Quality() {
               style={{
                 backgroundColor: '#FFFFFF',
                 borderColor: 'rgba(184, 146, 58, 0.25)',
-                boxShadow:
-                  '0 22px 50px -18px rgba(31, 41, 55, 0.14), 0 8px 20px -12px rgba(143, 111, 38, 0.18)',
+                boxShadow: isMobile
+                  ? '0 8px 24px -10px rgba(31, 41, 55, 0.12)'
+                  : '0 22px 50px -18px rgba(31, 41, 55, 0.14), 0 8px 20px -12px rgba(143, 111, 38, 0.18)',
               }}
-              className="overflow-hidden rounded-[4px] border"
+              className="overflow-hidden rounded-[12px] border lg:rounded-[4px]"
             >
               <motion.div
                 initial="hidden"
@@ -182,7 +186,7 @@ export function Quality() {
               >
                 <motion.div variants={photoClipVariants} className="relative h-full w-full">
                   <motion.div
-                    style={prefersReducedMotion ? undefined : { y: photoParallaxY }}
+                    style={disableHeavyMotion ? undefined : { y: photoParallaxY }}
                     className="relative h-full w-full will-change-transform"
                   >
                     <motion.div variants={photoScaleVariants} className="relative h-full w-full">
@@ -214,7 +218,7 @@ export function Quality() {
                   </div>
                   <p
                     style={{ color: '#4A4A4A' }}
-                    className="mt-2.5 font-sans text-sm leading-relaxed"
+                    className="mt-2.5 font-sans text-[15px] leading-[1.6] lg:text-sm lg:leading-relaxed"
                   >
                     {quality.evidenceCard.description}
                   </p>

@@ -53,7 +53,7 @@ export function NumberedList({ items, className }: NumberedListProps) {
                 <h3 className="font-sans text-[15px] font-semibold tracking-tight text-primary md:text-base">
                   {item.title}
                 </h3>
-                <p className="mt-1.5 font-sans text-sm leading-relaxed text-muted">
+                <p className="mt-1.5 font-sans text-[15px] leading-[1.6] text-muted lg:text-sm lg:leading-relaxed">
                   {item.description}
                 </p>
               </motion.div>

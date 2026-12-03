@@ -2,6 +2,7 @@
 
 import { motion, useReducedMotion } from 'motion/react';
 import type { ReactNode } from 'react';
+import { useIsMobile } from '@/hooks/useIsMobile';
 import { COVENANT_EASE, MOTION_DURATION, VIEWPORT_ONCE } from '@/lib/motion';
 
 interface RevealProps {
@@ -22,8 +23,13 @@ export function Reveal({
   className,
 }: RevealProps) {
   const prefersReducedMotion = useReducedMotion();
+  const isMobile = useIsMobile();
 
-  const initialState = prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: yOffset };
+  const resolvedYOffset = isMobile ? Math.min(yOffset, 14) : yOffset;
+  const resolvedDuration = isMobile ? Math.min(duration, 0.6) : duration;
+  const resolvedDelay = isMobile ? delay * 0.65 : delay;
+
+  const initialState = prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: resolvedYOffset };
   const visibleState = prefersReducedMotion ? { opacity: 1 } : { opacity: 1, y: 0 };
 
   return (
@@ -34,8 +40,8 @@ export function Reveal({
       whileInView={trigger === 'inView' ? visibleState : undefined}
       viewport={trigger === 'inView' ? VIEWPORT_ONCE : undefined}
       transition={{
-        duration,
-        delay,
+        duration: resolvedDuration,
+        delay: resolvedDelay,
         ease: COVENANT_EASE,
       }}
     >

@@ -66,11 +66,14 @@ export function Footer() {
       <WaveDivider
         animateDraw
         viewportAmount={0.2}
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-0 opacity-20 md:opacity-55"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-0 opacity-15 md:opacity-35 lg:opacity-55"
         svgClassName="h-24 w-full sm:h-28 md:h-36"
       />
 
-      <div className="relative z-10 mx-auto max-w-[1320px] px-6 pb-6 pt-12 sm:px-10 md:pb-6 md:pt-16 lg:px-14">
+      <div
+        className="relative z-10 mx-auto max-w-[1320px] px-5 pt-16 md:px-8 md:pt-16 lg:px-14"
+        style={{ paddingBottom: 'calc(1.5rem + env(safe-area-inset-bottom))' }}
+      >
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-8">
           <motion.div
             initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 20 }}
@@ -99,7 +102,7 @@ export function Footer() {
             </div>
           </motion.div>
 
-          <div className="grid grid-cols-2 gap-6 sm:gap-10 lg:col-span-6 lg:col-start-7 lg:gap-12">
+          <div className="grid grid-cols-2 gap-4 sm:gap-10 lg:col-span-6 lg:col-start-7 lg:gap-12">
             <FooterLinkColumn
               ariaLabel={footer.companyNavLabel}
               items={footer.companyLinks}
@@ -128,7 +131,7 @@ export function Footer() {
           whileInView={{ opacity: 1 }}
           viewport={FOOTER_VIEWPORT}
           transition={{ duration: 0.75, delay: 0.54, ease: COVENANT_EASE }}
-          className="flex flex-col items-center gap-3 py-5 text-center font-sans text-[12px] text-[#D1CCC0] md:grid md:grid-cols-3 md:gap-4 md:text-left"
+          className="flex flex-col items-center gap-2 py-5 text-center font-sans text-[14px] text-[#D1CCC0] md:grid md:grid-cols-3 md:gap-4 md:text-left lg:text-[12px]"
         >
           <nav
             aria-label={footer.legalNavLabel}

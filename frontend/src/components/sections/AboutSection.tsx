@@ -8,10 +8,13 @@ import { RevealText } from '@/components/ui/RevealText';
 import { SectionLabel } from '@/components/ui/SectionLabel';
 import { WaveDivider } from '@/components/ui/WaveDivider';
 import { siteContent } from '@/data/content';
+import { useIsMobile } from '@/hooks/useIsMobile';
 import { COVENANT_EASE, MOTION_DURATION } from '@/lib/motion';
 
 export function AboutSection() {
   const prefersReducedMotion = useReducedMotion();
+  const isMobile = useIsMobile();
+  const disableZoom = Boolean(prefersReducedMotion) || isMobile;
   const { about } = siteContent;
 
   const frameVariants: Variants = {
@@ -28,9 +31,9 @@ export function AboutSection() {
   };
 
   const imageZoomVariants: Variants = {
-    hidden: prefersReducedMotion ? {} : { scale: 1.2 },
+    hidden: disableZoom ? {} : { scale: 1.2 },
     visible: {
-      ...(prefersReducedMotion ? {} : { scale: 1 }),
+      ...(disableZoom ? {} : { scale: 1 }),
       transition: {
         duration: 1.25,
         ease: COVENANT_EASE,
@@ -41,13 +44,13 @@ export function AboutSection() {
   return (
     <section
       id="about"
-      className="relative scroll-mt-20 overflow-hidden bg-about-surface pt-14 sm:pt-16 md:pt-20 lg:pt-20 xl:pt-24"
+      className="relative scroll-mt-16 overflow-hidden bg-about-surface pt-16 md:pt-24 lg:scroll-mt-20 lg:pt-20 xl:pt-24"
     >
       {/* Warm gold bottom-right radial ambient glow */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-about-gold-glow" />
 
-      <div className="relative z-10 mx-auto max-w-[1320px] px-6 sm:px-10 lg:px-14">
-        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-14 xl:gap-20">
+      <div className="relative z-10 mx-auto max-w-[1320px] px-5 md:px-8 lg:px-14">
+        <div className="grid grid-cols-1 items-center gap-10 md:gap-12 lg:grid-cols-12 lg:gap-14 xl:gap-20">
           {/* Left Column: Warehouse Visual */}
           <motion.div
             className="lg:col-span-5 xl:col-span-5"
@@ -57,7 +60,7 @@ export function AboutSection() {
           >
             <motion.div
               variants={frameVariants}
-              className="relative aspect-square w-full overflow-hidden rounded-[4px] border border-hairline bg-ink-800 shadow-warehouse-frame"
+              className="relative aspect-[16/11] w-full overflow-hidden rounded-[12px] border border-hairline bg-ink-800 shadow-md lg:aspect-square lg:rounded-[4px] lg:shadow-warehouse-frame"
             >
               <motion.div variants={imageZoomVariants} className="relative h-full w-full">
                 <Image
@@ -82,11 +85,11 @@ export function AboutSection() {
               trigger="inView"
               baseDelay={0.12}
               stagger={0.12}
-              className="mt-5 text-display-section"
+              className="mt-5 text-[clamp(1.875rem,6vw,2.25rem)] leading-[1.12] [text-wrap:balance] lg:text-display-section"
             />
 
             <Reveal trigger="inView" delay={0.32} yOffset={22}>
-              <p className="mt-5 max-w-[540px] font-sans text-body-fluid text-muted">
+              <p className="mt-5 max-w-[540px] font-sans text-[15px] leading-[1.6] text-muted md:text-base lg:text-body-fluid">
                 {about.description}
               </p>
             </Reveal>
@@ -97,7 +100,7 @@ export function AboutSection() {
       </div>
 
       {/* Bottom Flowing Gold Wave Divider */}
-      <WaveDivider className="relative z-10 mt-10 md:mt-14" />
+      <WaveDivider className="relative z-10 mt-10 opacity-20 md:mt-14 md:opacity-45 lg:opacity-100" />
     </section>
   );
 }

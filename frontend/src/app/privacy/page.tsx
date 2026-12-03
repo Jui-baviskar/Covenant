@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 export default function PrivacyPage() {
   return (
     <main
-      className="min-h-screen px-6 pb-24 pt-32 sm:px-10"
+      className="min-h-screen px-5 pb-24 pt-28 md:px-8 lg:pt-32"
       style={{
         background: 'linear-gradient(135deg, #FFFBEA 0%, #FBF0C9 52%, #E9C96E 100%)',
         color: '#2B2B2B',

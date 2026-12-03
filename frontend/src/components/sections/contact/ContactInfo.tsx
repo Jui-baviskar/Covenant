@@ -81,11 +81,11 @@ export function ContactInfo() {
         tone="light"
         color="#1A1A1A"
         style={{
-          fontSize: 'clamp(2.25rem, 4vw, 3.5rem)',
+          fontSize: 'clamp(1.875rem, 4vw, 3.5rem)',
           lineHeight: 1.06,
           letterSpacing: '-0.015em',
         }}
-        className="mt-5"
+        className="mt-5 [text-wrap:balance]"
       />
 
       <Reveal trigger="inView" delay={0.28} yOffset={16}>
@@ -106,7 +106,7 @@ export function ContactInfo() {
             target="_blank"
             rel="noopener noreferrer"
             aria-label={`Message us on WhatsApp at ${displayText} (opens in a new tab)`}
-            className="inline-block rounded-[2px] transition-opacity duration-200 hover:opacity-80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B8923A]"
+            className="inline-flex min-h-[44px] items-center rounded-[2px] transition-opacity duration-200 hover:opacity-80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#B8923A]"
           >
             {whatsAppRow}
           </a>

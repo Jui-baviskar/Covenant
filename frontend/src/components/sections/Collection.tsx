@@ -8,6 +8,7 @@ import {
   FeaturedImage,
   type FeaturedPreloadItem,
 } from '@/components/sections/collection/FeaturedImage';
+import { MobileCollection } from '@/components/sections/collection/MobileCollection';
 import { ProductCard } from '@/components/sections/collection/ProductCard';
 import { ProductDetail } from '@/components/sections/collection/ProductDetail';
 import { ProductDetailView } from '@/components/sections/collection/ProductDetailView';
@@ -43,6 +44,7 @@ export function Collection() {
   const contentMeasureRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const arrowButtonRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const mobileViewDetailsRef = useRef<HTMLButtonElement | null>(null);
   const restoreFocusProductIdRef = useRef<string | null>(null);
 
   const activeProduct = products.find((product) => product.id === activeProductId) ?? products[0];
@@ -69,7 +71,8 @@ export function Collection() {
     const section = sectionRef.current;
     if (!section) return;
     const rect = section.getBoundingClientRect();
-    const outOfView = rect.top < NAVBAR_HEIGHT - 12 || rect.top > window.innerHeight * 0.5;
+    const navOffset = window.innerWidth >= 1024 ? NAVBAR_HEIGHT : 64;
+    const outOfView = rect.top < navOffset - 12 || rect.top > window.innerHeight * 0.5;
     if (outOfView) {
       scrollToSection('products');
     }
@@ -167,6 +170,10 @@ export function Collection() {
     const targetId = restoreFocusProductIdRef.current;
     if (!targetId) return;
     restoreFocusProductIdRef.current = null;
+    if (window.innerWidth < 1024) {
+      mobileViewDetailsRef.current?.focus({ preventScroll: true });
+      return;
+    }
     const index = products.findIndex((item) => item.id === targetId);
     if (index >= 0) {
       arrowButtonRefs.current[index]?.focus({ preventScroll: true });
@@ -218,7 +225,7 @@ export function Collection() {
     <section
       id="products"
       ref={sectionRef}
-      className="relative scroll-mt-20 overflow-hidden bg-collection-surface py-16 sm:py-20 md:py-24 lg:py-28"
+      className="relative scroll-mt-16 overflow-hidden bg-collection-surface py-16 md:py-24 lg:scroll-mt-20 lg:py-28"
     >
       {/* Seamless warm gold ambient glow continuing along the right edge */}
       <div
@@ -226,7 +233,7 @@ export function Collection() {
         className="pointer-events-none absolute inset-0 bg-collection-gold-glow"
       />
 
-      <div className="relative z-10 mx-auto max-w-[1320px] px-6 sm:px-10 lg:px-14">
+      <div className="relative z-10 mx-auto max-w-[1320px] px-5 md:px-8 lg:px-14">
         <motion.div
           animate={
             measuredHeight !== null && !prefersReducedMotion
@@ -267,46 +274,58 @@ export function Collection() {
                     }
                   }}
                 >
-                  {/* Top Two-Column Detail & Featured Image */}
-                  <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12 xl:gap-16">
-                    <div className="lg:col-span-5">
-                      <ProductDetail product={activeProduct} />
+                  {/* Mobile & Tablet (<1024px) Tab Layout */}
+                  <MobileCollection
+                    products={products}
+                    activeProductId={activeProduct.id}
+                    onSelect={setActiveProductId}
+                    onOpenDetail={handleOpenDetail}
+                    viewDetailsButtonRef={mobileViewDetailsRef}
+                  />
+
+                  {/* Desktop (>=1024px) Interactive Grid Layout */}
+                  <div className="hidden lg:block">
+                    {/* Top Two-Column Detail & Featured Image */}
+                    <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12 xl:gap-16">
+                      <div className="lg:col-span-5">
+                        <ProductDetail product={activeProduct} />
+                      </div>
+
+                      <div className="lg:col-span-7">
+                        <FeaturedImage
+                          productId={activeProduct.id}
+                          src={activeProduct.featuredImage}
+                          alt={activeProduct.imageAlt}
+                          isDefault={activeProduct.id === defaultProductId}
+                          preloadImages={preloadImages}
+                        />
+                      </div>
                     </div>
 
-                    <div className="lg:col-span-7">
-                      <FeaturedImage
-                        productId={activeProduct.id}
-                        src={activeProduct.featuredImage}
-                        alt={activeProduct.imageAlt}
-                        isDefault={activeProduct.id === defaultProductId}
-                        preloadImages={preloadImages}
-                      />
+                    {/* Middle 8-Card Interactive Product Grid */}
+                    <div
+                      role="group"
+                      aria-label={collectionContent.gridAriaLabel}
+                      className="mt-10 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:mt-12 lg:grid-cols-4"
+                    >
+                      {products.map((product, index) => (
+                        <ProductCard
+                          key={product.id}
+                          product={product}
+                          isActive={product.id === activeProduct.id}
+                          index={index}
+                          onSelect={setActiveProductId}
+                          onOpenDetail={handleOpenDetail}
+                          onKeyDown={handleCardKeyDown}
+                          buttonRef={(el) => {
+                            cardRefs.current[index] = el;
+                          }}
+                          arrowButtonRef={(el) => {
+                            arrowButtonRefs.current[index] = el;
+                          }}
+                        />
+                      ))}
                     </div>
-                  </div>
-
-                  {/* Middle 8-Card Interactive Product Grid */}
-                  <div
-                    role="group"
-                    aria-label={collectionContent.gridAriaLabel}
-                    className="mt-10 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:mt-12 lg:grid-cols-4"
-                  >
-                    {products.map((product, index) => (
-                      <ProductCard
-                        key={product.id}
-                        product={product}
-                        isActive={product.id === activeProduct.id}
-                        index={index}
-                        onSelect={setActiveProductId}
-                        onOpenDetail={handleOpenDetail}
-                        onKeyDown={handleCardKeyDown}
-                        buttonRef={(el) => {
-                          cardRefs.current[index] = el;
-                        }}
-                        arrowButtonRef={(el) => {
-                          arrowButtonRefs.current[index] = el;
-                        }}
-                      />
-                    ))}
                   </div>
                 </motion.div>
               )}

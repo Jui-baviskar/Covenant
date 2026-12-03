@@ -9,6 +9,7 @@ export type DetailImagePosition = 'center' | 'center left' | 'center right' | 't
 export interface Product {
   id: string;
   name: string;
+  shortName?: string;
   tagline: string;
   detailTagline?: string;
   description: string;

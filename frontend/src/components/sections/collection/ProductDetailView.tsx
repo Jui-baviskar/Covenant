@@ -112,11 +112,11 @@ export function ProductDetailView({ product, onBack }: ProductDetailViewProps) {
       initial="hidden"
       animate="visible"
       exit="exit"
-      className="relative overflow-hidden rounded-[16px] border border-gold-border-subtle bg-ink-900 shadow-warehouse-frame"
+      className="relative overflow-hidden rounded-[16px] border border-gold-border-subtle bg-ink-900 shadow-md lg:shadow-warehouse-frame"
     >
       <div className="grid grid-cols-1 md:min-h-[430px] md:grid-cols-2 lg:aspect-[2/1]">
         {/* Left Half: Full-Bleed Product Photograph */}
-        <div className="relative aspect-[16/10] w-full overflow-hidden md:aspect-auto md:h-full">
+        <div className="relative aspect-[16/10] w-full overflow-hidden rounded-t-[16px] md:aspect-auto md:h-full md:rounded-t-none">
           <motion.div variants={photoScaleVariants} className="relative h-full w-full">
             <Image
               src={detailImageSrc}
@@ -153,7 +153,7 @@ export function ProductDetailView({ product, onBack }: ProductDetailViewProps) {
 
           <WaveDivider
             animateDraw={false}
-            className="pointer-events-none absolute -right-12 bottom-0 z-0 w-[115%] opacity-35 md:-right-16"
+            className="pointer-events-none absolute -right-12 bottom-0 z-0 w-[115%] opacity-15 md:-right-16 md:opacity-25 lg:opacity-35"
             svgClassName="h-20 w-full md:h-24"
           />
 
@@ -195,7 +195,7 @@ export function ProductDetailView({ product, onBack }: ProductDetailViewProps) {
           <div className="relative z-10 flex flex-col items-start gap-6">
             <motion.p
               variants={textItemVariants(0.46)}
-              className="max-w-sm font-sans text-xs leading-relaxed text-muted md:text-[13px]"
+              className="max-w-sm font-sans text-sm leading-relaxed text-muted lg:text-[13px]"
             >
               {noteText}
             </motion.p>
@@ -213,7 +213,7 @@ export function ProductDetailView({ product, onBack }: ProductDetailViewProps) {
                     strokeWidth={1.75}
                   />
                 }
-                className="w-full font-serif text-sm tracking-normal md:w-auto"
+                className="min-h-[48px] w-full font-serif text-sm tracking-normal md:w-auto lg:min-h-0"
               >
                 {collectionDetail.backButtonLabel}
               </GoldButton>

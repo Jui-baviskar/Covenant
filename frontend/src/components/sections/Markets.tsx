@@ -8,11 +8,14 @@ import { RevealText } from '@/components/ui/RevealText';
 import { SectionLabel } from '@/components/ui/SectionLabel';
 import { WaveDivider } from '@/components/ui/WaveDivider';
 import { siteContent } from '@/data/content';
+import { useIsMobile } from '@/hooks/useIsMobile';
 import { COVENANT_EASE, MOTION_DURATION, VIEWPORT_ONCE } from '@/lib/motion';
 
 export function Markets() {
   const sectionRef = useRef<HTMLElement>(null);
   const prefersReducedMotion = useReducedMotion();
+  const isMobile = useIsMobile();
+  const disableHeavyMotion = Boolean(prefersReducedMotion) || isMobile;
   const { markets } = siteContent;
 
   const { scrollYProgress } = useScroll({
@@ -36,9 +39,9 @@ export function Markets() {
   };
 
   const imageScaleVariants: Variants = {
-    hidden: prefersReducedMotion ? {} : { scale: 1.15 },
+    hidden: disableHeavyMotion ? {} : { scale: 1.15 },
     visible: {
-      ...(prefersReducedMotion ? {} : { scale: 1 }),
+      ...(disableHeavyMotion ? {} : { scale: 1 }),
       transition: {
         duration: 1.15,
         ease: COVENANT_EASE,
@@ -50,7 +53,7 @@ export function Markets() {
     <section
       id="markets"
       ref={sectionRef}
-      className="relative scroll-mt-20 overflow-hidden bg-ink-900 py-20 sm:py-24 md:py-28 lg:py-32"
+      className="relative scroll-mt-16 overflow-hidden bg-ink-900 py-16 md:py-24 lg:scroll-mt-20 lg:py-32"
     >
       {/* Background image + readability & seamless top blend overlays */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0">
@@ -66,13 +69,13 @@ export function Markets() {
         <div className="absolute inset-0 bg-markets-top-blend" />
       </div>
 
-      {/* Right-edge vertical gold wave lines drawing on scroll */}
+      {/* Right-edge vertical gold wave lines drawing on scroll (desktop only) */}
       <WaveDivider
-        className="pointer-events-none absolute -right-[250px] top-1/2 z-20 hidden w-[640px] -translate-y-1/2 rotate-90 opacity-55 md:block lg:-right-[220px] lg:w-[700px]"
+        className="pointer-events-none absolute -right-[220px] top-1/2 z-20 hidden w-[700px] -translate-y-1/2 rotate-90 opacity-55 lg:block"
         svgClassName="h-28 w-full lg:h-32"
       />
 
-      <div className="relative z-10 mx-auto max-w-[1320px] px-6 sm:px-10 lg:px-14">
+      <div className="relative z-10 mx-auto max-w-[1320px] px-5 md:px-8 lg:px-14">
         <div className="grid grid-cols-1 items-center gap-10 md:grid-cols-12 md:gap-10 lg:gap-16">
           {/* Left Column: Label, Heading, Paragraph & Compact Numbered List */}
           <div className="md:col-span-6 lg:col-span-5">
@@ -84,7 +87,7 @@ export function Markets() {
               trigger="inView"
               baseDelay={0.12}
               stagger={0.12}
-              className="mt-5 text-display-markets"
+              className="mt-5 text-[clamp(1.875rem,6vw,2.25rem)] leading-[1.12] [text-wrap:balance] lg:text-display-markets"
             />
 
             <Reveal trigger="inView" delay={0.32} yOffset={20}>
@@ -136,13 +139,13 @@ export function Markets() {
           {/* Right Column: Ship Visual with Clip-Path Reveal & Gentle Scroll Parallax */}
           <div className="md:col-span-6 lg:col-span-7">
             <motion.div
-              style={prefersReducedMotion ? undefined : { y: parallaxY }}
+              style={disableHeavyMotion ? undefined : { y: parallaxY }}
               className="will-change-transform"
             >
               <motion.div initial="hidden" whileInView="visible" viewport={VIEWPORT_ONCE}>
                 <motion.div
                   variants={imageClipVariants}
-                  className="relative aspect-[16/10] w-full overflow-hidden rounded-[4px] border border-gold-border-subtle bg-ink-800 shadow-warehouse-frame lg:aspect-[1.3/1]"
+                  className="relative aspect-[16/10] w-full overflow-hidden rounded-[12px] border border-gold-border-subtle bg-ink-800 shadow-md lg:aspect-[1.3/1] lg:rounded-[4px] lg:shadow-warehouse-frame"
                 >
                   <motion.div variants={imageScaleVariants} className="relative h-full w-full">
                     <Image

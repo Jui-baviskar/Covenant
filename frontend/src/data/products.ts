@@ -23,6 +23,7 @@ export const products: Product[] = [
   {
     id: 'turmeric',
     name: 'Turmeric',
+    shortName: 'Turmeric',
     tagline: 'Golden colour. Exceptional character.',
     description:
       'Earthy and gently bitter, turmeric brings a golden colour to curries, rice and spice blends. Use dried turmeric fingers or ground powder.',
@@ -38,6 +39,7 @@ export const products: Product[] = [
   {
     id: 'red-chillies',
     name: 'Red Chillies & Chilli Powder',
+    shortName: 'Red Chillies',
     tagline: 'A bold spark of flavour.',
     description:
       'Red chillies bring heat and colour to sauces, curries and seasoning blends. Use whole dried chillies or ground powder to suit your recipe.',
@@ -58,6 +60,7 @@ export const products: Product[] = [
   {
     id: 'black-pepper',
     name: 'Black Pepper',
+    shortName: 'Black Pepper',
     tagline: 'A timeless classic with a fiery kick.',
     description:
       'Bold, woody and pungent, black pepper adds depth to savoury dishes. Use whole peppercorns for freshly cracked flavour or grind for seasoning.',
@@ -78,6 +81,7 @@ export const products: Product[] = [
   {
     id: 'cinnamon',
     name: 'Cinnamon Sticks',
+    shortName: 'Cinnamon',
     tagline: 'Warmth in every stick.',
     description:
       'Sweet, woody and warming, cinnamon sticks are ideal for infusing tea, rice dishes, desserts and slow-cooked recipes.',
@@ -97,6 +101,7 @@ export const products: Product[] = [
   {
     id: 'tea-coffee',
     name: 'Tea & Coffee',
+    shortName: 'Tea & Coffee',
     tagline: 'From leaf to blend, distinctly Indian.',
     // TODO: client to confirm final tagline
     detailTagline: 'From leaf to bean, distinctly Indian.',
@@ -119,6 +124,7 @@ export const products: Product[] = [
   {
     id: 'kesar',
     name: 'Kesar (Saffron)',
+    shortName: 'Kesar',
     tagline: 'The jewel of Indian spices.',
     description:
       'Delicate saffron threads lend floral aroma and a golden hue to rice, sweets and drinks. Steep in a little warm liquid before adding to your recipe.',
@@ -139,6 +145,7 @@ export const products: Product[] = [
   {
     id: 'green-chillies',
     name: 'Green Chillies',
+    shortName: 'Green Chillies',
     tagline: 'Freshly harvested, vividly green.',
     description:
       'Fresh green chillies add bright heat to curries, chutneys and stir-fries. Use sliced, chopped or whole to suit the flavour of your dish.',
@@ -159,6 +166,7 @@ export const products: Product[] = [
   {
     id: 'cardamom',
     name: 'Cardamom',
+    shortName: 'Cardamom',
     tagline: 'An intensely aromatic Indian classic.',
     description:
       'Intensely aromatic green pods with sweet, citrusy notes. Use whole to infuse chai and rice, or grind the seeds for desserts and spice blends.',

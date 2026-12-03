@@ -34,6 +34,7 @@ export function FeaturedImage({
 
   useEffect(() => {
     if (preloadImages.length === 0) return;
+    if (window.innerWidth < 1024) return;
 
     let cancelled = false;
     let idleHandle: number | undefined;

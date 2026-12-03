@@ -14,7 +14,7 @@ export function Contact() {
         background: 'linear-gradient(135deg, #FFFBEA 0%, #FBF0C9 52%, #E9C96E 100%)',
         color: '#2B2B2B',
       }}
-      className="relative scroll-mt-20 overflow-hidden py-24 md:py-32"
+      className="relative scroll-mt-16 overflow-hidden py-16 md:py-24 lg:scroll-mt-20 lg:py-32"
     >
       <div
         aria-hidden="true"
@@ -33,7 +33,7 @@ export function Contact() {
         />
       </div>
 
-      <div className="relative z-10 mx-auto max-w-[1320px] px-6 sm:px-10 lg:px-14">
+      <div className="relative z-10 mx-auto max-w-[1320px] px-5 md:px-8 lg:px-14">
         <div className="grid grid-cols-1 items-start gap-14 lg:grid-cols-12 lg:gap-16">
           <ContactInfo />
           <ContactForm />
