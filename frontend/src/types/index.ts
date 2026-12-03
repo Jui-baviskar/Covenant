@@ -56,6 +56,7 @@ export interface FaqItem {
 export interface FooterLinkItem {
   id: string;
   label: string;
+  shortLabel?: string;
   sectionId?: string;
   href: string;
   focusTargetId?: string;
@@ -75,6 +76,7 @@ export interface SiteContent {
     label: string;
     headlineLines: [string, string, string];
     subtext: string;
+    shortText?: string;
     ctaLabel: string;
     ctaHref: string;
     imageSrc: string;
@@ -84,6 +86,7 @@ export interface SiteContent {
     label: string;
     headlineLines: [string, string];
     description: string;
+    shortText?: string;
     imageSrc: string;
     imageAlt: string;
     pillars: NumberedItem[];
@@ -97,6 +100,7 @@ export interface SiteContent {
     label: string;
     headlineLines: [string, string];
     description: string;
+    shortText?: string;
     items: MarketPillar[];
     imageSrc: string;
     imageAlt: string;
@@ -106,6 +110,7 @@ export interface SiteContent {
     label: string;
     headlineLines: [string, string];
     description: string;
+    shortText?: string;
     pillars: NumberedItem[];
     imageSrc: string;
     imageAlt: string;
@@ -119,6 +124,7 @@ export interface SiteContent {
     label: string;
     headlineLines: [string, string];
     description: string;
+    shortText?: string;
     items: ResourceItem[];
     faqs: FaqItem[];
   };
@@ -126,6 +132,7 @@ export interface SiteContent {
     label: string;
     headlineLines: [string, string];
     description: string;
+    shortText?: string;
     whatsappLabel: string;
     whatsappPlaceholder: string;
     locationLabel: string;
@@ -155,6 +162,10 @@ export interface SiteContent {
   footer: {
     brandWordmark: string;
     statementLines: [string, string];
+    shortStatement?: string;
+    mobilePrimaryIds: string[];
+    moreLabel: string;
+    lessLabel: string;
     companyNavLabel: string;
     companyLinks: FooterLinkItem[];
     resourcesNavLabel: string;
@@ -164,5 +175,12 @@ export interface SiteContent {
     legalLinks: FooterLinkItem[];
     backToTopLabel: string;
     backToTopAriaLabel: string;
+  };
+  mobileEnquiry: {
+    regionAriaLabel: string;
+    defaultLabel: string;
+    productPrefix: string;
+    messageTemplate: string;
+    topBarCtaLabel: string;
   };
 }

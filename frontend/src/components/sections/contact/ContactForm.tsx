@@ -5,6 +5,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { useForm, type FieldErrors, type Resolver } from 'react-hook-form';
+import { useSmoothScroll } from '@/components/providers/SmoothScroll';
 import { GoldButton } from '@/components/ui/GoldButton';
 import { Reveal } from '@/components/ui/Reveal';
 import { siteContent } from '@/data/content';
@@ -65,6 +66,7 @@ const REQUEST_TIMEOUT_MS = 15_000;
 export function ContactForm() {
   const { form: formCopy } = siteContent.contact;
   const shouldReduceMotion = useReducedMotion();
+  const { prefillMessage, clearPrefillMessage } = useSmoothScroll();
   const [submitted, setSubmitted] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const successHeadingRef = useRef<HTMLHeadingElement>(null);
@@ -74,6 +76,7 @@ export function ContactForm() {
     handleSubmit,
     reset,
     setError,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm<ContactFormFields>({
     resolver: inquiryResolver,
@@ -88,6 +91,13 @@ export function ContactForm() {
   });
 
   useEffect(() => {
+    if (!prefillMessage) return;
+    setSubmitted(false);
+    setSubmitError(null);
+    setValue('message', prefillMessage, { shouldDirty: true, shouldValidate: false });
+  }, [prefillMessage, setValue]);
+
+  useEffect(() => {
     if (submitted) {
       successHeadingRef.current?.focus();
     }
@@ -99,6 +109,7 @@ export function ContactForm() {
 
     // Silent honeypot check: appear successful without dispatching an API request
     if (values.website && values.website.trim().length > 0) {
+      clearPrefillMessage();
       setSubmitted(true);
       return;
     }
@@ -120,6 +131,7 @@ export function ContactForm() {
         body: JSON.stringify(payload),
         signal: controller.signal,
       });
+      clearPrefillMessage();
       setSubmitted(true);
     } catch (error) {
       if (error instanceof ApiClientError) {
@@ -154,6 +166,7 @@ export function ContactForm() {
   };
 
   const handleReset = () => {
+    clearPrefillMessage();
     reset({
       name: '',
       email: '',
@@ -165,7 +178,7 @@ export function ContactForm() {
   };
 
   return (
-    <div className="lg:col-span-6 lg:col-start-7 lg:pt-8">
+    <div>
       <motion.div
         layout
         transition={{
@@ -403,7 +416,7 @@ export function ContactForm() {
 
               <Reveal trigger="inView" delay={0.44} yOffset={16}>
                 <p
-                  className="mt-4 font-sans text-[14px] leading-relaxed lg:text-[12.5px]"
+                  className="mt-4 font-sans text-[12px] leading-relaxed lg:text-[12.5px]"
                   style={{ color: '#4A4A4A' }}
                 >
                   {formCopy.privacyPrefix}

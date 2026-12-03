@@ -26,6 +26,7 @@ export const siteContent: SiteContent = {
     label: 'GLOBAL TRADING',
     headlineLines: ['A world of trade.', 'A covenant', 'of trust.'],
     subtext: 'Connecting markets, delivering quality, and building lasting global partnerships.',
+    shortText: 'Indian spices and commodities, sourced with care for global buyers.',
     ctaLabel: 'Explore Products',
     ctaHref: '#products',
     imageSrc: '/images/hero-ship.webp',
@@ -36,6 +37,7 @@ export const siteContent: SiteContent = {
     headlineLines: ['Built on clarity.', 'Made for the long term.'],
     description:
       'International trade is more than moving goods. It is understanding what matters to your business, asking the right questions and bringing care to every stage of sourcing and export.',
+    shortText: 'Clear specifications, careful sourcing and dependable export from India.',
     imageSrc: '/images/about-warehouse.webp',
     imageAlt:
       'COVENANT logistics specialist inspecting neatly stacked export pallets inside a sunlit warehouse',
@@ -70,6 +72,7 @@ export const siteContent: SiteContent = {
     headlineLines: ['Rooted in India.', 'Open to the world.'],
     description:
       'Every market has its own expectations. Tell us where your goods need to go, and we can shape a sourcing and export enquiry around the requirements of your destination.',
+    shortText: 'Tell us your destination and we tailor sourcing and export to your market.',
     items: [
       { number: '01', label: 'Global reach' },
       { number: '02', label: 'Quality-first sourcing' },
@@ -85,6 +88,7 @@ export const siteContent: SiteContent = {
     headlineLines: ['Confidence is', 'in the detail.'],
     description:
       'A practical, product-specific approach to quality. The right questions and the right records, before a commitment is made.',
+    shortText: 'Practical, product-specific quality checks and records before commitment.',
     pillars: [
       {
         number: '01',
@@ -119,6 +123,7 @@ export const siteContent: SiteContent = {
     headlineLines: ['A clearer way', 'to get started.'],
     description:
       'A few useful answers before we talk. For product-specific guidance, share your requirements with our team.',
+    shortText: 'Useful answers and checklists before sharing your brief.',
     items: [
       {
         id: 'sourcing-brief',
@@ -179,6 +184,7 @@ export const siteContent: SiteContent = {
     headlineLines: ['Good partnerships', 'begin here.'],
     description:
       'Have a question before sending a brief? Talk to us about products, sourcing or the practicalities of your next shipment.',
+    shortText: 'Talk to us about products, sourcing or your next shipment.',
     whatsappLabel: 'WHATSAPP',
     // TODO: client to provide number
     whatsappPlaceholder: '+91 XXXXX XXXXX',
@@ -214,6 +220,10 @@ export const siteContent: SiteContent = {
       'Considered sourcing. Clear communication.',
       'A shared commitment to better trade.',
     ],
+    shortStatement: 'Considered sourcing. Better trade.',
+    mobilePrimaryIds: ['products', 'markets', 'quality', 'contact'],
+    moreLabel: 'More',
+    lessLabel: 'Fewer links',
     companyNavLabel: 'Footer navigation, company',
     companyLinks: [
       { id: 'home', label: 'Home', sectionId: 'home', href: navHrefById('home') },
@@ -222,6 +232,7 @@ export const siteContent: SiteContent = {
       {
         id: 'markets',
         label: 'Global markets',
+        shortLabel: 'Markets',
         sectionId: 'markets',
         href: navHrefById('markets'),
       },
@@ -231,6 +242,7 @@ export const siteContent: SiteContent = {
       {
         id: 'quality',
         label: 'Quality & compliance',
+        shortLabel: 'Quality',
         sectionId: 'quality',
         href: navHrefById('quality'),
       },
@@ -241,7 +253,13 @@ export const siteContent: SiteContent = {
         href: navHrefById('contact'),
         focusTargetId: 'contact-name',
       },
-      { id: 'contact', label: 'Contact us', sectionId: 'contact', href: navHrefById('contact') },
+      {
+        id: 'contact',
+        label: 'Contact us',
+        shortLabel: 'Contact',
+        sectionId: 'contact',
+        href: navHrefById('contact'),
+      },
       {
         id: 'resources',
         label: 'FAQ & resources',
@@ -257,5 +275,12 @@ export const siteContent: SiteContent = {
     ],
     backToTopLabel: 'Back to top',
     backToTopAriaLabel: 'Back to top of page',
+  },
+  mobileEnquiry: {
+    regionAriaLabel: 'Quick enquiry',
+    defaultLabel: 'Send enquiry',
+    productPrefix: 'Enquire about ',
+    messageTemplate: 'Hello, I would like to enquire about {product}.',
+    topBarCtaLabel: 'Inquire',
   },
 };

@@ -5,6 +5,9 @@ export const collectionContent: CollectionContent = {
   heading: 'Our collection',
   gridAriaLabel: 'COVENANT export product collection',
   featuredPlaceholderLabel: 'Featured image',
+  moreDetailsLabel: 'More details',
+  fewerDetailsLabel: 'Fewer details',
+  viewDetailsLabel: 'View details',
   footerStrip: {
     label: 'SOURCED TO YOUR BRIEF',
     headingLines: ['Distinctive origins.', 'Dependable partnerships.'],
@@ -14,6 +17,8 @@ export const collectionContent: CollectionContent = {
     highlightLine: 'Quality-tested at NABL-accredited laboratories · Traceable · Export-ready.',
     supportingLine:
       'Origin, grade, processing and export packaging — aligned with your requirements.',
+    readMoreLabel: 'Read more',
+    readLessLabel: 'Read less',
   },
 };
 

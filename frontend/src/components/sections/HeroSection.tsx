@@ -39,7 +39,7 @@ export function HeroSection() {
     <section
       id="home"
       ref={sectionRef}
-      className="relative flex min-h-[100svh] scroll-mt-16 flex-col justify-between overflow-hidden bg-ink-900 pt-16 lg:min-h-screen lg:scroll-mt-20 lg:pt-20"
+      className="relative flex min-h-[100svh] scroll-mt-[58px] flex-col justify-between overflow-hidden bg-ink-900 pt-[58px] md:scroll-mt-16 md:pt-16 lg:min-h-screen lg:scroll-mt-20 lg:pt-20"
     >
       {/* Background / Right-bleeding Cargo Ship Visual */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
@@ -69,6 +69,7 @@ export function HeroSection() {
         </motion.div>
 
         {/* Directional dark blends so the left canvas stays seamless while keeping the ship sharp */}
+        <div aria-hidden="true" className="absolute inset-0 bg-ink-900/45 md:hidden" />
         <div
           aria-hidden="true"
           className="absolute inset-0 bg-hero-mobile-fade lg:bg-hero-vignette"
@@ -77,7 +78,7 @@ export function HeroSection() {
       </div>
 
       {/* Main Content */}
-      <div className="relative z-10 mx-auto my-auto w-full max-w-[1320px] px-5 py-16 md:px-8 md:py-24 lg:px-14">
+      <div className="relative z-10 mx-auto my-auto w-full max-w-[1320px] px-5 pb-24 pt-12 md:px-8 md:py-24 lg:px-14 lg:py-16">
         <div className="max-w-xl">
           <SectionLabel text={hero.label} trigger="mount" delay={0.05} />
 
@@ -88,21 +89,22 @@ export function HeroSection() {
             baseDelay={0.14}
             stagger={0.09}
             withOpacity={false}
-            className="mt-6 text-[clamp(2.375rem,8.5vw,2.75rem)] leading-[1.08] tracking-[-0.015em] [text-wrap:balance] lg:text-display-hero"
+            className="mt-5 text-[clamp(2.25rem,8vw,2.5rem)] leading-[1.08] tracking-[-0.015em] [text-wrap:balance] md:mt-6 lg:text-display-hero"
           />
 
-          <Reveal trigger="mount" delay={0.38} duration={MOTION_DURATION.fast} yOffset={16}>
-            <p className="mt-6 max-w-[385px] font-sans text-[15px] leading-[1.6] text-muted sm:text-base lg:text-body-fluid">
-              {hero.subtext}
+          <Reveal trigger="mount" delay={0.32} duration={MOTION_DURATION.fast} yOffset={12}>
+            <p className="mt-5 max-w-[385px] font-sans text-[15px] leading-[1.6] text-muted sm:text-base lg:mt-6 lg:text-body-fluid">
+              <span className="md:hidden">{hero.shortText ?? hero.subtext}</span>
+              <span className="hidden md:inline">{hero.subtext}</span>
             </p>
           </Reveal>
 
           <Reveal
             trigger="mount"
-            delay={0.48}
+            delay={0.42}
             duration={MOTION_DURATION.fast}
-            yOffset={14}
-            className="mt-9"
+            yOffset={12}
+            className="mt-7 md:mt-9"
           >
             <GoldButton
               href={hero.ctaHref}
@@ -116,8 +118,8 @@ export function HeroSection() {
         </div>
       </div>
 
-      {/* Bottom Hairline */}
-      <div className="relative z-10 mx-auto w-full max-w-[1320px] px-5 pb-8 md:px-8 lg:px-14">
+      {/* Bottom Hairline (hidden on mobile to reduce lower-fold clutter) */}
+      <div className="relative z-10 mx-auto hidden w-full max-w-[1320px] px-5 pb-8 md:block md:px-8 lg:px-14">
         <Divider trigger="mount" delay={0.55} />
       </div>
     </section>

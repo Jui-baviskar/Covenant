@@ -1,9 +1,11 @@
 'use client';
 
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { ArrowUpRight } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion, useScroll } from 'motion/react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react';
 import { useSmoothScroll } from '@/components/providers/SmoothScroll';
+import { formatWhatsAppConfig } from '@/components/sections/contact/ContactInfo';
 import { GoldButton } from '@/components/ui/GoldButton';
 import { siteContent } from '@/data/content';
 import { NAV_SECTION_IDS, navigationItems, type NavItem } from '@/data/navigation';
@@ -13,10 +15,18 @@ import { cn } from '@/lib/utils';
 
 export function Navbar() {
   const prefersReducedMotion = useReducedMotion();
+  const { scrollYProgress } = useScroll();
   const pathname = usePathname();
   const router = useRouter();
   const isHome = pathname === '/';
-  const { isReady, scrollToSection, scrollToTop, consumePendingFocusId } = useSmoothScroll();
+  const {
+    isReady,
+    scrollToSection,
+    scrollToTop,
+    consumePendingFocusId,
+    setIsMobileMenuOpen,
+    navigateToEnquiry,
+  } = useSmoothScroll();
   const observedActiveId = useActiveSection(NAV_SECTION_IDS);
 
   const [scrolled, setScrolled] = useState(false);
@@ -32,6 +42,10 @@ export function Navbar() {
   useEffect(() => {
     setMobileMenuOpen(false);
   }, [pathname]);
+
+  useEffect(() => {
+    setIsMobileMenuOpen(mobileMenuOpen);
+  }, [mobileMenuOpen, setIsMobileMenuOpen]);
 
   useEffect(() => {
     const handleScroll = (): void => {
@@ -186,24 +200,27 @@ export function Navbar() {
   const handleInquireClick = useCallback(
     (event: MouseEvent<HTMLAnchorElement>): void => {
       event.preventDefault();
-      setMobileMenuOpen(false);
-      if (!isHome) {
-        router.push('/#contact');
-        return;
-      }
-      const contactEl = document.getElementById('contact');
-      window.history.replaceState(null, '', '#contact');
-      if (contactEl) {
-        setLockedSectionId('contact');
-        scrollToSection('contact', () => {
+      restoreFocusOnCloseRef.current = false;
+      navigateToEnquiry({
+        onStart: () => {
+          setMobileMenuOpen(false);
+          if (isHome) {
+            setLockedSectionId('contact');
+          }
+        },
+        onComplete: () => {
           setLockedSectionId(null);
-        });
-      }
+        },
+      });
     },
-    [isHome, router, scrollToSection]
+    [isHome, navigateToEnquiry]
   );
 
-  const { brand, navigation } = siteContent;
+  const { brand, navigation, mobileEnquiry, contact } = siteContent;
+  const { digits: whatsAppDigits, displayText: whatsAppDisplay } = formatWhatsAppConfig(
+    process.env.NEXT_PUBLIC_WHATSAPP_NUMBER,
+    contact.whatsappPlaceholder
+  );
 
   const headerInitial = prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -10 };
   const headerAnimate = prefersReducedMotion ? { opacity: 1 } : { opacity: 1, y: 0 };
@@ -224,17 +241,17 @@ export function Navbar() {
       >
         <nav
           aria-label="Primary navigation"
-          className="mx-auto flex h-16 max-w-[1320px] items-center justify-between px-5 md:px-8 lg:h-20 lg:px-14"
+          className="mx-auto flex h-[58px] max-w-[1320px] items-center justify-between px-5 md:h-16 md:px-8 lg:h-20 lg:px-14"
         >
           <a
             href={isHome ? '#home' : '/#home'}
             onClick={handleLogoClick}
-            className="group flex flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-400 focus-visible:ring-offset-4 focus-visible:ring-offset-ink-900"
+            className="group flex shrink-0 flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-400 focus-visible:ring-offset-4 focus-visible:ring-offset-ink-900"
           >
-            <span className="font-serif text-lg font-normal leading-none tracking-[0.22em] text-gold-300 transition-colors group-hover:text-gold-200 sm:text-[21px]">
+            <span className="font-serif text-lg font-normal leading-none tracking-[0.16em] text-gold-300 transition-colors group-hover:text-gold-200 min-[390px]:tracking-[0.22em] sm:text-[21px]">
               {brand.name}
             </span>
-            <span className="mt-1.5 font-sans text-[8px] font-medium uppercase leading-none tracking-[0.28em] text-muted">
+            <span className="mt-1.5 font-sans text-[7.5px] font-medium uppercase leading-none tracking-[0.2em] text-muted min-[390px]:text-[8px] min-[390px]:tracking-[0.28em]">
               {brand.tagline}
             </span>
           </a>
@@ -289,44 +306,66 @@ export function Navbar() {
             </GoldButton>
           </div>
 
-          <button
-            ref={menuButtonRef}
-            type="button"
-            aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            aria-expanded={mobileMenuOpen}
-            aria-controls="mobile-navigation-drawer"
-            onClick={() => {
-              if (mobileMenuOpen) {
-                restoreFocusOnCloseRef.current = true;
-                setMobileMenuOpen(false);
-              } else {
-                setMobileMenuOpen(true);
-              }
-            }}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-[2px] border border-hairline bg-ink-800/70 text-gold-300 transition-colors hover:border-gold-400 hover:text-gold-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-400 lg:hidden"
-          >
-            <span className="relative flex h-4 w-5 flex-col items-center justify-center">
-              <motion.span
+          <div className="flex items-center gap-2 lg:hidden">
+            <a
+              href={isHome ? navigation.ctaHref : `/${navigation.ctaHref}`}
+              onClick={handleInquireClick}
+              className="group inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-[2px] bg-gold-cta px-[14px] font-sans text-[12px] font-semibold uppercase tracking-[0.08em] text-ink-900 shadow-gold-btn transition-shadow duration-300 hover:bg-gold-cta-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-300 focus-visible:ring-offset-2 focus-visible:ring-offset-ink-900"
+            >
+              <span>{mobileEnquiry.topBarCtaLabel}</span>
+              <ArrowUpRight
                 aria-hidden="true"
-                animate={mobileMenuOpen ? { y: 0, rotate: 45 } : { y: -5, rotate: 0 }}
-                transition={{ duration: prefersReducedMotion ? 0 : 0.25, ease: COVENANT_EASE }}
-                className="absolute block h-[1.5px] w-5 bg-current"
+                className="h-3 w-3 shrink-0 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:group-hover:translate-x-0 motion-reduce:group-hover:translate-y-0"
+                strokeWidth={2.2}
               />
-              <motion.span
-                aria-hidden="true"
-                animate={mobileMenuOpen ? { opacity: 0, scaleX: 0 } : { opacity: 1, scaleX: 1 }}
-                transition={{ duration: prefersReducedMotion ? 0 : 0.2, ease: COVENANT_EASE }}
-                className="absolute block h-[1.5px] w-5 bg-current"
-              />
-              <motion.span
-                aria-hidden="true"
-                animate={mobileMenuOpen ? { y: 0, rotate: -45 } : { y: 5, rotate: 0 }}
-                transition={{ duration: prefersReducedMotion ? 0 : 0.25, ease: COVENANT_EASE }}
-                className="absolute block h-[1.5px] w-5 bg-current"
-              />
-            </span>
-          </button>
+            </a>
+
+            <button
+              ref={menuButtonRef}
+              type="button"
+              aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-navigation-drawer"
+              onClick={() => {
+                if (mobileMenuOpen) {
+                  restoreFocusOnCloseRef.current = true;
+                  setMobileMenuOpen(false);
+                } else {
+                  setMobileMenuOpen(true);
+                }
+              }}
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[2px] border border-hairline bg-ink-800/70 text-gold-300 transition-colors hover:border-gold-400 hover:text-gold-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-400"
+            >
+              <span className="relative flex h-4 w-5 flex-col items-center justify-center">
+                <motion.span
+                  aria-hidden="true"
+                  animate={mobileMenuOpen ? { y: 0, rotate: 45 } : { y: -5, rotate: 0 }}
+                  transition={{ duration: prefersReducedMotion ? 0 : 0.25, ease: COVENANT_EASE }}
+                  className="absolute block h-[1.5px] w-5 bg-current"
+                />
+                <motion.span
+                  aria-hidden="true"
+                  animate={mobileMenuOpen ? { opacity: 0, scaleX: 0 } : { opacity: 1, scaleX: 1 }}
+                  transition={{ duration: prefersReducedMotion ? 0 : 0.2, ease: COVENANT_EASE }}
+                  className="absolute block h-[1.5px] w-5 bg-current"
+                />
+                <motion.span
+                  aria-hidden="true"
+                  animate={mobileMenuOpen ? { y: 0, rotate: -45 } : { y: 5, rotate: 0 }}
+                  transition={{ duration: prefersReducedMotion ? 0 : 0.25, ease: COVENANT_EASE }}
+                  className="absolute block h-[1.5px] w-5 bg-current"
+                />
+              </span>
+            </button>
+          </div>
         </nav>
+        {isHome && !prefersReducedMotion && (
+          <motion.div
+            aria-hidden="true"
+            style={{ scaleX: scrollYProgress }}
+            className="pointer-events-none h-[2px] w-full origin-left bg-gold-400/80 md:hidden"
+          />
+        )}
       </motion.header>
 
       <AnimatePresence>
@@ -386,7 +425,7 @@ export function Navbar() {
               })}
             </ul>
 
-            <div className="relative z-10 pt-6">
+            <div className="relative z-10 space-y-3 pt-6">
               <GoldButton
                 href={isHome ? navigation.ctaHref : `/${navigation.ctaHref}`}
                 onClick={(event: MouseEvent<HTMLAnchorElement>) => {
@@ -397,6 +436,17 @@ export function Navbar() {
               >
                 {navigation.ctaLabel}
               </GoldButton>
+
+              {whatsAppDigits && (
+                <a
+                  href={`https://wa.me/${whatsAppDigits}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[44px] w-full items-center justify-center font-sans text-sm text-muted underline decoration-gold-400/40 underline-offset-4 transition-colors hover:text-gold-300"
+                >
+                  {contact.whatsappLabel}: {whatsAppDisplay}
+                </a>
+              )}
             </div>
           </motion.div>
         )}

@@ -1,11 +1,12 @@
 'use client';
 
-import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ArrowRight, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion, type PanInfo } from 'motion/react';
 import Image, { getImageProps } from 'next/image';
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { SectionLabel } from '@/components/ui/SectionLabel';
 import { collectionContent } from '@/data/products';
+import { useIsMobile } from '@/hooks/useIsMobile';
 import { COVENANT_EASE } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 import type { Product } from '@/types/product';
@@ -31,7 +32,9 @@ export function MobileCollection({
   viewDetailsButtonRef,
 }: MobileCollectionProps) {
   const prefersReducedMotion = useReducedMotion();
+  const isMobile = useIsMobile();
   const [direction, setDirection] = useState<1 | -1>(1);
+  const [detailsExpanded, setDetailsExpanded] = useState(false);
   const tabListRef = useRef<HTMLDivElement>(null);
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const hasMountedRef = useRef(false);
@@ -42,6 +45,10 @@ export function MobileCollection({
   );
   const activeProduct = products[activeIndex] ?? products[0];
   const total = products.length;
+
+  useEffect(() => {
+    setDetailsExpanded(false);
+  }, [activeProductId]);
 
   // Smoothly scroll the selected pill horizontally to the center of the tab bar
   useEffect(() => {
@@ -155,26 +162,28 @@ export function MobileCollection({
     selectByIndex(nextIndex, 1);
   };
 
-  const detailBullets = [
+  const originLine = `Origin: ${activeProduct.details.origin}`;
+  const secondaryBullets = [
     activeProduct.details.flavour,
-    `Origin: ${activeProduct.details.origin}`,
     `Packaging: ${activeProduct.details.packaging}`,
   ];
+  const showFullDetails = !isMobile || detailsExpanded;
+  const extraPanelId = `mobile-extra-details-${activeProduct.id}`;
 
-  const slideOffset = prefersReducedMotion ? 0 : 28 * direction;
+  const slideOffset = prefersReducedMotion ? 0 : 24 * direction;
 
   return (
     <div className="lg:hidden">
       {/* Header */}
       <div>
         <SectionLabel text={collectionContent.label} trigger="inView" />
-        <h2 className="mt-4 font-serif text-[clamp(1.875rem,6vw,2.25rem)] font-normal leading-[1.12] text-primary [text-wrap:balance]">
+        <h2 className="mt-4 font-serif text-[clamp(1.75rem,6vw,2rem)] font-normal leading-[1.12] text-primary [text-wrap:balance]">
           {collectionContent.heading}
         </h2>
       </div>
 
-      {/* Scrollable Pill Tab Bar with subtle edge fades */}
-      <div className="relative -mx-5 mt-6 md:-mx-8">
+      {/* Scrollable Compact Pill Tab Bar */}
+      <div className="relative -mx-5 mt-5 md:-mx-8 md:mt-6">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-y-0 left-0 z-10 w-5 bg-gradient-to-r from-[#0E191B] to-transparent md:w-8"
@@ -188,7 +197,7 @@ export function MobileCollection({
           ref={tabListRef}
           role="tablist"
           aria-label={collectionContent.gridAriaLabel}
-          className="scrollbar-none flex items-center gap-2 overflow-x-auto px-5 py-1 [scroll-snap-type:x_proximity] md:px-8"
+          className="scrollbar-none flex items-center gap-2 overflow-x-auto px-5 py-1.5 [scroll-snap-type:x_proximity] md:px-8"
         >
           {products.map((product, index) => {
             const isActive = product.id === activeProduct.id;
@@ -213,7 +222,7 @@ export function MobileCollection({
                   handleTabKeyDown(event, index);
                 }}
                 className={cn(
-                  'inline-flex h-[44px] shrink-0 snap-center items-center justify-center whitespace-nowrap rounded-full px-4 font-sans text-sm transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-400 focus-visible:ring-offset-2 focus-visible:ring-offset-ink-900',
+                  'relative inline-flex h-9 shrink-0 snap-center items-center justify-center whitespace-nowrap rounded-full px-4 font-sans text-sm transition-all duration-300 before:absolute before:-inset-y-1 before:inset-x-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-400 focus-visible:ring-offset-2 focus-visible:ring-offset-ink-900',
                   isActive
                     ? 'border border-transparent bg-gold-cta font-medium text-ink-900 shadow-sm'
                     : 'border border-[rgba(232,200,117,0.35)] bg-transparent text-primary/85 hover:border-gold-400 hover:text-gold-300'
@@ -227,7 +236,7 @@ export function MobileCollection({
       </div>
 
       {/* Active Product Panel (Swipeable) */}
-      <div className="mt-6 overflow-hidden">
+      <div className="mt-5 overflow-hidden">
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={activeProduct.id}
@@ -246,12 +255,12 @@ export function MobileCollection({
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -slideOffset }}
             transition={{
-              duration: prefersReducedMotion ? 0.2 : 0.38,
+              duration: prefersReducedMotion ? 0.2 : 0.35,
               ease: COVENANT_EASE,
             }}
             className="touch-pan-y select-none"
           >
-            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[16px] border border-[rgba(232,200,117,0.2)] bg-featured-placeholder">
+            <div className="relative aspect-[4/3] max-h-[45vh] w-full overflow-hidden rounded-[12px] border border-[rgba(232,200,117,0.2)] bg-featured-placeholder md:max-h-none md:rounded-[16px]">
               <Image
                 src={activeProduct.featuredImage ?? activeProduct.image}
                 alt={activeProduct.imageAlt}
@@ -264,56 +273,110 @@ export function MobileCollection({
               />
             </div>
 
-            <div className="mt-5">
-              <h3 className="font-serif text-[30px] font-normal leading-tight text-primary [text-wrap:balance]">
+            <div className="mt-4 md:mt-5">
+              <h3 className="font-serif text-[28px] font-normal leading-tight text-primary [text-wrap:balance] md:text-[30px]">
                 {activeProduct.name}
               </h3>
 
-              <p className="mt-2 font-serif text-[18px] italic leading-snug text-cream">
+              <p className="mt-1.5 font-serif text-[17px] italic leading-snug text-cream md:mt-2 md:text-[18px]">
                 {activeProduct.tagline}
               </p>
 
-              <ul className="mt-4 space-y-2.5">
-                {detailBullets.map((line) => (
-                  <li
-                    key={line}
-                    className="flex items-start gap-2.5 font-sans text-[15px] leading-[1.6] text-muted"
-                  >
-                    <span
-                      aria-hidden="true"
-                      className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-gold-400"
-                    />
-                    <span>{line}</span>
-                  </li>
-                ))}
+              {/* Primary Origin Line (always visible) */}
+              <ul className="mt-3.5 space-y-2">
+                <li className="flex items-start gap-2.5 font-sans text-[15px] leading-[1.6] text-muted">
+                  <span
+                    aria-hidden="true"
+                    className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-gold-400"
+                  />
+                  <span>{originLine}</span>
+                </li>
               </ul>
+
+              {/* Expandable Secondary Specs + View Details (always retained in DOM) */}
+              <motion.div
+                id={extraPanelId}
+                aria-hidden={!showFullDetails}
+                inert={!showFullDetails ? true : undefined}
+                initial={false}
+                animate={
+                  showFullDetails ? { height: 'auto', opacity: 1 } : { height: 0, opacity: 0 }
+                }
+                transition={{
+                  duration: prefersReducedMotion ? 0.15 : 0.35,
+                  ease: COVENANT_EASE,
+                }}
+                className="overflow-hidden"
+              >
+                <ul className="mt-2 space-y-2">
+                  {secondaryBullets.map((line) => (
+                    <li
+                      key={line}
+                      className="flex items-start gap-2.5 font-sans text-[15px] leading-[1.6] text-muted"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-gold-400"
+                      />
+                      <span>{line}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <div className="pt-4">
+                  <button
+                    ref={viewDetailsButtonRef}
+                    type="button"
+                    tabIndex={showFullDetails ? 0 : -1}
+                    onClick={() => {
+                      onOpenDetail(activeProduct.id);
+                    }}
+                    className="group inline-flex min-h-[48px] w-full items-center justify-center gap-2.5 rounded-full border border-gold-400/75 bg-transparent px-6 font-sans text-[15px] font-medium text-gold-300 transition-colors duration-300 hover:border-gold-400 hover:bg-gold-400/10 hover:text-gold-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-400 focus-visible:ring-offset-2 focus-visible:ring-offset-ink-900"
+                  >
+                    <span>{collectionContent.viewDetailsLabel}</span>
+                    <ArrowRight
+                      aria-hidden="true"
+                      className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 motion-reduce:group-hover:translate-x-0"
+                      strokeWidth={1.75}
+                    />
+                  </button>
+                </div>
+              </motion.div>
             </div>
           </motion.div>
         </AnimatePresence>
       </div>
 
-      {/* Controls: View details button + Counter & Wrapping Chevrons */}
-      <div className="mt-6 space-y-4">
+      {/* Disclosure + Quiet Counter & Chevrons */}
+      <div className="mt-4 flex items-center justify-between gap-4">
         <button
-          ref={viewDetailsButtonRef}
           type="button"
+          aria-expanded={detailsExpanded}
+          aria-controls={extraPanelId}
           onClick={() => {
-            onOpenDetail(activeProduct.id);
+            setDetailsExpanded((prev) => !prev);
           }}
-          className="group inline-flex min-h-[48px] w-full items-center justify-center gap-2.5 rounded-full border border-gold-400/75 bg-transparent px-6 font-sans text-[15px] font-medium text-gold-300 transition-colors duration-300 hover:border-gold-400 hover:bg-gold-400/10 hover:text-gold-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-400 focus-visible:ring-offset-2 focus-visible:ring-offset-ink-900"
+          className="inline-flex min-h-[44px] items-center gap-1.5 font-sans text-sm font-medium text-gold-300 underline decoration-gold-400/45 underline-offset-4 transition-colors hover:text-gold-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-400 md:hidden"
         >
-          <span>View details</span>
-          <ArrowRight
+          <span>
+            {detailsExpanded
+              ? collectionContent.fewerDetailsLabel
+              : collectionContent.moreDetailsLabel}
+          </span>
+          <ChevronDown
             aria-hidden="true"
-            className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 motion-reduce:group-hover:translate-x-0"
+            className={cn(
+              'h-4 w-4 transition-transform duration-300',
+              detailsExpanded && 'rotate-180'
+            )}
             strokeWidth={1.75}
           />
         </button>
 
-        <div className="flex items-center justify-between pt-1">
+        <div className="ml-auto flex items-center gap-3">
           <span
             aria-live="polite"
-            className="font-sans text-sm font-medium tabular-nums text-muted"
+            className="font-sans text-xs font-medium tabular-nums text-muted/85 md:text-sm"
           >
             {activeIndex + 1} / {total}
           </span>
@@ -323,18 +386,18 @@ export function MobileCollection({
               type="button"
               onClick={handlePrevChevron}
               aria-label="Previous product"
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[rgba(232,200,117,0.35)] bg-ink-900/50 text-primary transition-colors duration-200 hover:border-gold-400 hover:text-gold-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-400"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[rgba(232,200,117,0.22)] bg-transparent text-muted transition-colors duration-200 hover:border-gold-400 hover:text-gold-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-400"
             >
-              <ChevronLeft className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+              <ChevronLeft className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
             </button>
 
             <button
               type="button"
               onClick={handleNextChevron}
               aria-label="Next product"
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[rgba(232,200,117,0.35)] bg-ink-900/50 text-primary transition-colors duration-200 hover:border-gold-400 hover:text-gold-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-400"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[rgba(232,200,117,0.22)] bg-transparent text-muted transition-colors duration-200 hover:border-gold-400 hover:text-gold-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-400"
             >
-              <ChevronRight className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+              <ChevronRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
             </button>
           </div>
         </div>

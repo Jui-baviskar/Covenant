@@ -7,7 +7,7 @@ import { RevealText } from '@/components/ui/RevealText';
 import { SectionLabel } from '@/components/ui/SectionLabel';
 import { siteContent } from '@/data/content';
 
-function formatWhatsAppConfig(
+export function formatWhatsAppConfig(
   raw: string | undefined,
   placeholder: string
 ): { digits: string | null; displayText: string } {
@@ -29,7 +29,49 @@ function formatWhatsAppConfig(
   };
 }
 
-export function ContactInfo() {
+export function ContactHeader() {
+  const { contact } = siteContent;
+
+  return (
+    <div className="lg:col-span-5 lg:col-start-1 lg:row-start-1">
+      <SectionLabel
+        text={contact.label}
+        trigger="inView"
+        tone="light"
+        color="#1F4E86"
+        lineColor="#B8923A"
+      />
+
+      <RevealText
+        as="h2"
+        lines={contact.headlineLines}
+        trigger="inView"
+        baseDelay={0.1}
+        stagger={0.12}
+        tone="light"
+        color="#1A1A1A"
+        style={{
+          fontSize: 'clamp(1.75rem, 4vw, 3.5rem)',
+          lineHeight: 1.06,
+          letterSpacing: '-0.015em',
+        }}
+        className="mt-5 [text-wrap:balance]"
+      />
+
+      <Reveal trigger="inView" delay={0.28} yOffset={16}>
+        <p
+          className="mt-5 max-w-[44ch] font-sans text-[15px] leading-[1.6] sm:text-base md:mt-6"
+          style={{ color: '#2B2B2B' }}
+        >
+          <span className="md:hidden">{contact.shortText ?? contact.description}</span>
+          <span className="hidden md:inline">{contact.description}</span>
+        </p>
+      </Reveal>
+    </div>
+  );
+}
+
+export function ContactDetails() {
   const { contact } = siteContent;
   const { digits, displayText } = formatWhatsAppConfig(
     process.env.NEXT_PUBLIC_WHATSAPP_NUMBER,
@@ -53,7 +95,7 @@ export function ContactInfo() {
           {contact.whatsappLabel}
         </span>
         <span
-          className="mt-1 font-serif text-[22px] font-normal leading-snug tracking-tight"
+          className="mt-1 font-serif text-[20px] font-normal leading-snug tracking-tight md:text-[22px]"
           style={{ color: '#1A1A1A' }}
         >
           {displayText}
@@ -63,41 +105,13 @@ export function ContactInfo() {
   );
 
   return (
-    <div className="lg:col-span-5">
-      <SectionLabel
-        text={contact.label}
+    <div className="lg:col-span-5 lg:col-start-1 lg:row-start-2">
+      <Divider
         trigger="inView"
-        tone="light"
-        color="#1F4E86"
-        lineColor="#B8923A"
+        delay={0.36}
+        color="rgba(184, 146, 58, 0.35)"
+        className="my-6 md:my-8"
       />
-
-      <RevealText
-        as="h2"
-        lines={contact.headlineLines}
-        trigger="inView"
-        baseDelay={0.1}
-        stagger={0.12}
-        tone="light"
-        color="#1A1A1A"
-        style={{
-          fontSize: 'clamp(1.875rem, 4vw, 3.5rem)',
-          lineHeight: 1.06,
-          letterSpacing: '-0.015em',
-        }}
-        className="mt-5 [text-wrap:balance]"
-      />
-
-      <Reveal trigger="inView" delay={0.28} yOffset={16}>
-        <p
-          className="mt-6 max-w-[44ch] font-sans text-[15px] leading-[1.65] sm:text-base"
-          style={{ color: '#2B2B2B' }}
-        >
-          {contact.description}
-        </p>
-      </Reveal>
-
-      <Divider trigger="inView" delay={0.36} color="rgba(184, 146, 58, 0.35)" className="my-8" />
 
       <Reveal trigger="inView" delay={0.44} yOffset={16}>
         {digits ? (
@@ -115,7 +129,7 @@ export function ContactInfo() {
         )}
       </Reveal>
 
-      <Reveal trigger="inView" delay={0.54} yOffset={16} className="mt-7">
+      <Reveal trigger="inView" delay={0.54} yOffset={16} className="mt-6 md:mt-7">
         <div className="inline-flex items-start gap-4">
           <span
             aria-hidden="true"

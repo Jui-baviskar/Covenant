@@ -28,6 +28,9 @@ export interface CollectionContent {
   heading: string;
   gridAriaLabel: string;
   featuredPlaceholderLabel: string;
+  moreDetailsLabel: string;
+  fewerDetailsLabel: string;
+  viewDetailsLabel: string;
   footerStrip: {
     label: string;
     headingLines: [string, string];
@@ -35,5 +38,7 @@ export interface CollectionContent {
     leadParagraph: string;
     highlightLine: string;
     supportingLine: string;
+    readMoreLabel: string;
+    readLessLabel: string;
   };
 }

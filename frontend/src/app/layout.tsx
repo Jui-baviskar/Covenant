@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Inter, Playfair_Display } from 'next/font/google';
 import type { ReactNode } from 'react';
 import { Footer } from '@/components/layout/Footer';
+import { MobileEnquiryBar } from '@/components/layout/MobileEnquiryBar';
 import { Navbar } from '@/components/layout/Navbar';
 import { SmoothScroll } from '@/components/providers/SmoothScroll';
 import './globals.css';
@@ -45,6 +46,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
           <Navbar />
           {children}
           <Footer />
+          <MobileEnquiryBar />
         </SmoothScroll>
       </body>
     </html>

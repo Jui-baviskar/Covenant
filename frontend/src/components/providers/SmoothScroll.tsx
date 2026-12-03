@@ -2,6 +2,7 @@
 
 import Lenis from 'lenis';
 import { MotionConfig } from 'motion/react';
+import { useRouter } from 'next/navigation';
 import {
   createContext,
   useCallback,
@@ -13,6 +14,19 @@ import {
   type ReactNode,
 } from 'react';
 import { NAVBAR_HEIGHT } from '@/data/navigation';
+import { siteContent } from '@/data/content';
+
+export interface ActiveDetailProduct {
+  id: string;
+  name: string;
+  shortName?: string;
+}
+
+interface NavigateToEnquiryOptions {
+  productName?: string;
+  onStart?: () => void;
+  onComplete?: () => void;
+}
 
 interface SmoothScrollContextValue {
   lenis: Lenis | null;
@@ -21,6 +35,13 @@ interface SmoothScrollContextValue {
   scrollToTop: (onComplete?: () => void) => void;
   setPendingFocusId: (elementId: string | null) => void;
   consumePendingFocusId: () => string | null;
+  isMobileMenuOpen: boolean;
+  setIsMobileMenuOpen: (open: boolean) => void;
+  activeDetailProduct: ActiveDetailProduct | null;
+  setActiveDetailProduct: (product: ActiveDetailProduct | null) => void;
+  prefillMessage: string | null;
+  clearPrefillMessage: () => void;
+  navigateToEnquiry: (options?: NavigateToEnquiryOptions) => void;
 }
 
 const SmoothScrollContext = createContext<SmoothScrollContextValue | null>(null);
@@ -40,10 +61,14 @@ interface SmoothScrollProps {
 const CLICK_SCROLL_DURATION = 1.2;
 
 export function SmoothScroll({ children }: SmoothScrollProps) {
+  const router = useRouter();
   const lenisRef = useRef<Lenis | null>(null);
   const pendingFocusIdRef = useRef<string | null>(null);
   const [lenisInstance, setLenisInstance] = useState<Lenis | null>(null);
   const [isReady, setIsReady] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [activeDetailProduct, setActiveDetailProduct] = useState<ActiveDetailProduct | null>(null);
+  const [prefillMessage, setPrefillMessage] = useState<string | null>(null);
 
   useEffect(() => {
     const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -141,9 +166,9 @@ export function SmoothScroll({ children }: SmoothScrollProps) {
         return false;
       }
 
-      // Lenis reads CSS `scroll-margin-top` (scroll-mt-20 = 80px) automatically;
-      // pass offset 0 for Lenis to avoid subtracting 80px twice, while keeping
-      // -NAVBAR_HEIGHT for the native reduced-motion fallback.
+      // Lenis reads CSS `scroll-margin-top` (scroll-mt-16 / scroll-mt-20) automatically;
+      // pass offset 0 for Lenis to avoid subtracting it twice, while keeping
+      // the negative navbar height for the native reduced-motion fallback.
       const lenis = lenisRef.current;
       const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const activeNavbarHeight = window.innerWidth >= 1024 ? NAVBAR_HEIGHT : 64;
@@ -165,6 +190,42 @@ export function SmoothScroll({ children }: SmoothScrollProps) {
     return id;
   }, []);
 
+  const clearPrefillMessage = useCallback((): void => {
+    setPrefillMessage(null);
+  }, []);
+
+  const navigateToEnquiry = useCallback(
+    (options?: NavigateToEnquiryOptions): void => {
+      options?.onStart?.();
+      setIsMobileMenuOpen(false);
+
+      if (options?.productName) {
+        setPrefillMessage(
+          siteContent.mobileEnquiry.messageTemplate.replace('{product}', options.productName)
+        );
+      } else {
+        setPrefillMessage(null);
+      }
+
+      if (window.location.pathname !== '/') {
+        setPendingFocusId('contact-name');
+        router.push('/#contact');
+        return;
+      }
+
+      window.history.replaceState(null, '', '#contact');
+      const didScroll = scrollToSection('contact', () => {
+        document.getElementById('contact-name')?.focus({ preventScroll: true });
+        options?.onComplete?.();
+      });
+
+      if (!didScroll) {
+        options?.onComplete?.();
+      }
+    },
+    [router, scrollToSection, setPendingFocusId]
+  );
+
   const contextValue = useMemo<SmoothScrollContextValue>(
     () => ({
       lenis: lenisInstance,
@@ -173,8 +234,27 @@ export function SmoothScroll({ children }: SmoothScrollProps) {
       scrollToTop,
       setPendingFocusId,
       consumePendingFocusId,
+      isMobileMenuOpen,
+      setIsMobileMenuOpen,
+      activeDetailProduct,
+      setActiveDetailProduct,
+      prefillMessage,
+      clearPrefillMessage,
+      navigateToEnquiry,
     }),
-    [consumePendingFocusId, isReady, lenisInstance, scrollToSection, scrollToTop, setPendingFocusId]
+    [
+      activeDetailProduct,
+      clearPrefillMessage,
+      consumePendingFocusId,
+      isMobileMenuOpen,
+      isReady,
+      lenisInstance,
+      navigateToEnquiry,
+      prefillMessage,
+      scrollToSection,
+      scrollToTop,
+      setPendingFocusId,
+    ]
   );
 
   return (

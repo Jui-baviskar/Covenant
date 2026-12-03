@@ -33,7 +33,7 @@ function parseProductIdFromHash(hash: string): string | null {
 
 export function Collection() {
   const prefersReducedMotion = useReducedMotion();
-  const { scrollToSection } = useSmoothScroll();
+  const { scrollToSection, setActiveDetailProduct } = useSmoothScroll();
 
   const defaultProductId = products[0]?.id ?? 'turmeric';
   const [activeProductId, setActiveProductId] = useState<string>(defaultProductId);
@@ -103,6 +103,23 @@ export function Collection() {
     },
     [activeProductId, detailProductId, ensureSectionAligned]
   );
+
+  // Sync open detail view with shared enquiry bar context
+  useEffect(() => {
+    if (detailProduct) {
+      setActiveDetailProduct({
+        id: detailProduct.id,
+        name: detailProduct.name,
+        shortName: detailProduct.shortName,
+      });
+    } else {
+      setActiveDetailProduct(null);
+    }
+
+    return () => {
+      setActiveDetailProduct(null);
+    };
+  }, [detailProduct, setActiveDetailProduct]);
 
   // Open detail directly on initial load if URL has #products/<id>, and sync browser Back/Forward
   useEffect(() => {
