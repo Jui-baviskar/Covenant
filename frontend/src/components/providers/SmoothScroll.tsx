@@ -1,0 +1,183 @@
+'use client';
+
+import Lenis from 'lenis';
+import { MotionConfig } from 'motion/react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
+import { NAVBAR_HEIGHT } from '@/data/navigation';
+
+interface SmoothScrollContextValue {
+  lenis: Lenis | null;
+  isReady: boolean;
+  scrollToSection: (sectionId: string, onComplete?: () => void) => boolean;
+  scrollToTop: (onComplete?: () => void) => void;
+  setPendingFocusId: (elementId: string | null) => void;
+  consumePendingFocusId: () => string | null;
+}
+
+const SmoothScrollContext = createContext<SmoothScrollContextValue | null>(null);
+
+export function useSmoothScroll(): SmoothScrollContextValue {
+  const ctx = useContext(SmoothScrollContext);
+  if (!ctx) {
+    throw new Error('useSmoothScroll must be used within SmoothScroll');
+  }
+  return ctx;
+}
+
+interface SmoothScrollProps {
+  children: ReactNode;
+}
+
+const CLICK_SCROLL_DURATION = 1.2;
+
+export function SmoothScroll({ children }: SmoothScrollProps) {
+  const lenisRef = useRef<Lenis | null>(null);
+  const pendingFocusIdRef = useRef<string | null>(null);
+  const [lenisInstance, setLenisInstance] = useState<Lenis | null>(null);
+  const [isReady, setIsReady] = useState(false);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (mediaQuery.matches) {
+      setIsReady(true);
+      return;
+    }
+
+    const lenis = new Lenis({
+      duration: 1.15,
+      smoothWheel: true,
+    });
+
+    lenisRef.current = lenis;
+    setLenisInstance(lenis);
+    setIsReady(true);
+
+    let animationFrameId = 0;
+
+    const raf = (time: number): void => {
+      lenis.raf(time);
+      animationFrameId = window.requestAnimationFrame(raf);
+    };
+
+    animationFrameId = window.requestAnimationFrame(raf);
+
+    return () => {
+      window.cancelAnimationFrame(animationFrameId);
+      lenis.destroy();
+      lenisRef.current = null;
+      setLenisInstance(null);
+    };
+  }, []);
+
+  const runScrollWithLock = useCallback(
+    (target: number | HTMLElement, offset: number, onComplete?: () => void): void => {
+      const lenis = lenisRef.current;
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      if (!lenis || prefersReducedMotion) {
+        const destination =
+          typeof target === 'number'
+            ? target
+            : Math.max(0, target.getBoundingClientRect().top + window.scrollY + offset);
+        window.scrollTo({ top: destination, behavior: 'auto' });
+        if (onComplete) {
+          window.requestAnimationFrame(onComplete);
+        }
+        return;
+      }
+
+      let finished = false;
+      let fallbackTimer = 0;
+
+      const finish = (): void => {
+        if (finished) return;
+        finished = true;
+        window.clearTimeout(fallbackTimer);
+        window.removeEventListener('wheel', finish);
+        window.removeEventListener('touchstart', finish);
+        onComplete?.();
+      };
+
+      window.addEventListener('wheel', finish, { passive: true, once: true });
+      window.addEventListener('touchstart', finish, { passive: true, once: true });
+      fallbackTimer = window.setTimeout(finish, CLICK_SCROLL_DURATION * 1000 + 200);
+
+      lenis.scrollTo(target, {
+        offset,
+        duration: CLICK_SCROLL_DURATION,
+        onComplete: finish,
+      });
+    },
+    []
+  );
+
+  const scrollToTop = useCallback(
+    (onComplete?: () => void): void => {
+      runScrollWithLock(0, 0, onComplete);
+    },
+    [runScrollWithLock]
+  );
+
+  const scrollToSection = useCallback(
+    (sectionId: string, onComplete?: () => void): boolean => {
+      if (sectionId === 'home') {
+        runScrollWithLock(0, 0, onComplete);
+        return true;
+      }
+
+      const element = document.getElementById(sectionId);
+      if (!element) {
+        onComplete?.();
+        return false;
+      }
+
+      // Lenis reads CSS `scroll-margin-top` (scroll-mt-20 = 80px) automatically;
+      // pass offset 0 for Lenis to avoid subtracting 80px twice, while keeping
+      // -NAVBAR_HEIGHT for the native reduced-motion fallback.
+      const lenis = lenisRef.current;
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const offset = !lenis || prefersReducedMotion ? -NAVBAR_HEIGHT : 0;
+
+      runScrollWithLock(element, offset, onComplete);
+      return true;
+    },
+    [runScrollWithLock]
+  );
+
+  const setPendingFocusId = useCallback((elementId: string | null): void => {
+    pendingFocusIdRef.current = elementId;
+  }, []);
+
+  const consumePendingFocusId = useCallback((): string | null => {
+    const id = pendingFocusIdRef.current;
+    pendingFocusIdRef.current = null;
+    return id;
+  }, []);
+
+  const contextValue = useMemo<SmoothScrollContextValue>(
+    () => ({
+      lenis: lenisInstance,
+      isReady,
+      scrollToSection,
+      scrollToTop,
+      setPendingFocusId,
+      consumePendingFocusId,
+    }),
+    [consumePendingFocusId, isReady, lenisInstance, scrollToSection, scrollToTop, setPendingFocusId]
+  );
+
+  return (
+    <SmoothScrollContext.Provider value={contextValue}>
+      <MotionConfig reducedMotion="user">{children}</MotionConfig>
+    </SmoothScrollContext.Provider>
+  );
+}

@@ -1,0 +1,40 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Base theme defaults; light and dark tokens live in tailwind.config.ts */
+@layer base {
+  html {
+    background-color: theme('colors.ink.900');
+    color: theme('colors.primary');
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    background-color: theme('colors.ink.900');
+    color: theme('colors.primary');
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background-color: theme('colors.gold.400');
+    color: theme('colors.ink.900');
+  }
+}
+
+.contact-field::placeholder {
+  color: #8a8a8a;
+  opacity: 1;
+}
+
+.contact-field:focus-visible {
+  outline: 2px solid #b8923a;
+  outline-offset: 2px;
+  border-color: #b8923a;
+}
